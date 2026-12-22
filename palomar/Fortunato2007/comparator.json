@@ -1,0 +1,38 @@
+{
+  "challenge_module": "Fortunato2007.Challenge",
+  "solution_module": "Fortunato2007.Solution",
+  "theorem_names": [
+    "Fortunato2007Challenge.equation4",
+    "Fortunato2007Challenge.modularity_lt_one",
+    "Fortunato2007Challenge.exists_modularity_gt",
+    "Fortunato2007Challenge.equation6",
+    "Fortunato2007Challenge.equation9",
+    "Fortunato2007Challenge.equation11",
+    "Fortunato2007Challenge.exists_modularity_eq",
+    "Fortunato2007Challenge.modularity_le_of_connected",
+    "Fortunato2007Challenge.modularity_le_of_bridgeless",
+    "Fortunato2007Challenge.equation14",
+    "Fortunato2007Challenge.equation15",
+    "Fortunato2007Challenge.equation16",
+    "Fortunato2007Challenge.equation16_iff",
+    "Fortunato2007Challenge.equation17",
+    "Fortunato2007Challenge.equation21",
+    "Fortunato2007Challenge.modularity_le_of_le_sqrt",
+    "Fortunato2007Challenge.exists_isRingOfCliques",
+    "Fortunato2007Challenge.equation18",
+    "Fortunato2007Challenge.equation19",
+    "Fortunato2007Challenge.equation20",
+    "Fortunato2007Challenge.not_isOptimal",
+    "Fortunato2007Challenge.isOptimal_pairs",
+    "Fortunato2007Challenge.example_values",
+    "Fortunato2007Challenge.exists_isFourCliques",
+    "Fortunato2007Challenge.isOptimal_merged"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

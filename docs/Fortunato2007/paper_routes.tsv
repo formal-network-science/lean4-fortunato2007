@@ -1,0 +1,103 @@
+# label	environment	proved	cited statements
+# Fortunato, Barthélemy 2007 has no theorem environment: every result is a displayed equation or a
+# claim in running text, so every row is written by hand from the TeX source (arXiv physics/0607100)
+# and the published version. An equation keeps its TeX label, and a claim in prose has the number of
+# its section and a name. "proved" is 1 when the paper derives the claim, 0 when it asserts it, or
+# when the row is a correction: a result, marked "correction", that the paper does not state and
+# that says what holds in place of one of its claims. "cited" lists the earlier results that the
+# paper's derivation uses as results. The modularity, Eq. (1), and the notion of module, Eq. (2),
+# enter the derivations as definitions; a row cites `eq2` where the paper refers to its number.
+#
+# Section 1, Introduction.
+sec1:partitions	claim	0	
+# Section 2, Modularity and the notion of community. Published Eqs. (1) to (5).
+eq:mod	equation	0	
+sec2:nullModel	claim	0	
+eq2	equation	0	
+sec2:degree	claim	1	
+eq2bis	equation	1	eq2,sec2:degree
+eq2ter	equation	1	eq2bis
+sec2:disconnected	claim	1	eq2ter
+sec2:upperLimit	claim	0	
+sec2:weak	claim	1	
+sec2:interval	claim	0	
+eq2quater	equation	1	eq2ter,sec2:interval,sec2:weak
+sec2:positive	claim	1	eq2
+sec2:negative	claim	0	
+sec2:single	claim	1	
+sec2:differs	claim	0	
+# "We will prove that the upper limit for the value of modularity for any network is 1": the proof
+# is the limit of Eq. (11).
+sec2:upperLimitOne	claim	1	sec3:limit
+# Section 3, The most modular network. Published Eqs. (6) to (11).
+eq3	equation	1	
+sec3:maximalValue	claim	0	
+sec3:cliquesLimit	claim	1	eq3
+sec2:nodes	claim	1	
+sec3:forest	claim	1	eq3
+sec3:interLinks	claim	0	
+eq4	equation	1	
+eq5	equation	1	
+eq6	equation	1	eq4,eq5
+sec3:attained	claim	0	
+eq7	equation	1	eq6
+sec3:zero	claim	1	eq7
+sec3:absoluteMax	claim	0	
+sec3:lattice	claim	0	
+sec3:integer	claim	0	
+eq8	equation	1	eq6,sec3:zero
+sec3:limit	claim	1	eq8
+sec3:links	claim	1	eq6,sec3:zero
+sec3:nodes	claim	1	sec3:links
+sec3:lessModular	claim	1	sec3:absoluteMax,eq8
+# What holds in place of the claim that Eq. (11) is the maximum for every connected network.
+sec3:anyNetwork	correction	0	
+sec3:connected	correction	0	
+sec3:connectedMax	correction	0	
+sec3:path	correction	0	
+sec3:exists	correction	0	
+sec3:bridgeless	correction	0	
+# Section 4, The resolution limit. Published Eqs. (12) to (17). "The inequality of Eq. (15) is not
+# satisfied" is the row sec4:deltaPos.
+eq9	equation	1	
+eq10	equation	1	
+eq11	equation	1	eq9,eq10
+eq12	equation	1	eq11
+sec4:noLinks	claim	1	eq12
+sec4:deltaPos	claim	1	eq11,eq12
+sec4:smallModules	claim	1	sec4:deltaPos
+sec4:coefficient	claim	0	
+sec4:firstCase	claim	0	
+eq14	equation	1	sec4:deltaPos,sec4:coefficient
+eq15	equation	1	sec4:deltaPos
+# What holds in place of l < l_R^min in Eq. (17): a network that satisfies it and is not merged.
+sec4:threshold	correction	0	
+sec4:scales	claim	0	
+sec4:unequal	claim	0	
+# Section 5, Consequences. Published Eqs. (18), (19), (20), (21) are eq17, eq16, eq18, eq19.
+sec5:nodes	claim	0	
+sec5:links	claim	0	
+eq17	equation	1	sec5:links
+eq16	equation	1	sec5:links
+eq18	equation	1	eq17,eq16
+sec5:sqrt	claim	1	eq18,sec5:links
+sec5:independent	claim	0	
+sec5:example	claim	1	eq17,eq16
+sec5:difference	claim	1	eq17,eq16
+sec5:cliquesAreModules	claim	0	
+sec5:singleOptimal	claim	0	
+sec5:pairsOptimal	claim	0	
+sec5:groups	claim	0	
+sec5:firstGeneration	claim	0	
+sec5:fourCliques	claim	0	
+sec5:fourCliquesExample	claim	0	
+# "We showed in the previous section that any two interconnected modules, fuzzy or not, are merged
+# if the number of links inside each of them does not exceed l_R^min".
+sec5:interconnected	claim	1	eq15
+eq19	equation	1	eq15
+sec5:arbitraryPartition	claim	0	
+sec5:supermodule	claim	0	
+sec5:wholeNetwork	claim	1	eq14
+# Section 6, Conclusions: a summary of the earlier sections, asserted.
+sec6:inconsistent	claim	0	
+sec6:terms	claim	0	
