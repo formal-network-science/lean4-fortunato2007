@@ -10,7 +10,8 @@ public import Mathlib.Analysis.Real.Sqrt
 Fig. 3A and Eqs. (18) to (20) of the paper: `n` complete graphs with `m` nodes, arranged in a ring
 and connected by single links. The partition into pairs of consecutive cliques has a larger
 modularity than the partition into the cliques exactly when `n > m (m - 1) + 2`, and it is then of
-maximal modularity as long as `n ≤ 3 (m (m - 1) + 2)`. -/
+maximal modularity as long as `n ≤ 3 (m (m - 1) + 2)` and `m ≥ 3`. The cliques with `m ≤ 2` nodes
+are not modules in the sense of Eq. (5), and for `m = 2` this fails. -/
 
 @[expose] public section
 
@@ -102,14 +103,15 @@ theorem equation20 (h : IsRingOfCliques G m c) (hn : Even n) :
     ring
   rw [← sub_pos, h1, div_pos_iff_of_pos_right (by positivity), sub_pos]
 
-/-- `Q_pairs - Q_single = 1 / (m (m - 1) + 2) - 1/n`, which is larger for more cliques of the same
-size (`sec5:difference`). -/
+/-- `Q_pairs - Q_single = 1 / (m (m - 1) + 2) - 1/n` (`sec5:difference`). -/
 theorem modularity_pairs_sub (h : IsRingOfCliques G m c) (hn : Even n) :
     modularity G (groups c 2) - modularity G (labelPartition c) =
       1 / (m * (m - 1) + 2) - 1 / n := by
   rw [h.equation18, h.equation19 hn]
   ring
 
+/-- The difference `Q_pairs - Q_single` is larger for more cliques of the same size
+(`sec5:difference`). -/
 theorem difference_strictMono (m : ℕ) {n n' : ℕ} (hn : 0 < n) (h : n < n') :
     (1 / (m * (m - 1) + 2) - 1 / n : ℝ) < 1 / (m * (m - 1) + 2) - 1 / n' := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
@@ -133,8 +135,9 @@ theorem lt_iff_sqrt (h : IsRingOfCliques G m c) :
   have h1 : (2 * (n * m * (m - 1) / 2 + n) : ℝ) = n * (m * (m - 1) + 2) := by ring
   rw [h1, mul_lt_mul_iff_right₀ hn0]
 
-/-- The condition of Eq. (20), rewritten with the number `L` of links (`sec5:sqrt`):
-`Q_pairs > Q_single` if and only if `n > √(2L)`. -/
+/-- In terms of the number `L` of links (`sec5:sqrt`), the inequality opposite to Eq. (20),
+`Q_pairs > Q_single`, holds if and only if `n > √(2L)`. The caption of Fig. 3 of the paper says
+"larger than about `√L`". -/
 theorem equation20_sqrt (h : IsRingOfCliques G m c) (hn : Even n) :
     modularity G (labelPartition c) < modularity G (groups c 2) ↔ √(2 * linkCount G) < n := by
   have hne : modularity G (groups c 2) = modularity G (labelPartition c) ↔
@@ -155,27 +158,33 @@ theorem equation20_sqrt (h : IsRingOfCliques G m c) (hn : Even n) :
 section Optimal
 
 /-- A partition of maximal modularity does not split the cliques. -/
-theorem exists_superset (h : IsRingOfCliques G m c) (hm : 4 ≤ m) (hn : 4 ≤ n)
-    (hP : IsOptimal G P) (i : ZMod n) : ∃ s ∈ P.parts, block c i ⊆ s := by
+theorem exists_superset (h : IsRingOfCliques G m c) (hm : 3 ≤ m) (hP : IsOptimal G P)
+    (i : ZMod n) : ∃ s ∈ P.parts, block c i ⊆ s := by
   refine exists_superset_of_isOptimal G (h.clique i) (by omega) (h.externalLinks_eq i) ?_ hP
   rw [h.linkCount_eq]
-  have hn' : (4 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn' : (3 : ℝ) ≤ n := by exact_mod_cast h.three_le
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hm
   have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
   push_cast
-  have h1 : (0 : ℝ) ≤ (n - 4) * (((4 + j) * (3 + j) + 2) * (1 + j)) :=
-    mul_nonneg (by linarith) (by positivity)
-  have h2 : (0 : ℝ) ≤ 45 * j + 21 * j ^ 2 + 3 * j ^ 3 := by positivity
-  nlinarith
+  -- both sides are multiples of the total degree `M = m (m - 1) + 2` of a clique
+  have h1 : (0 : ℝ) < (3 + j) * (3 + j - 1) + 2 := by nlinarith
+  have h2 : (0 : ℝ) ≤ (n - 3) * (j * ((3 + j) * (3 + j - 1) + 2) + 2 * (3 + j)) := by
+    refine mul_nonneg (by linarith) (add_nonneg (mul_nonneg hj h1.le) (by linarith))
+  have h3 : (2 * (3 + j - 1) ^ 2 * (3 + j - 1 + 2) + 2 * (2 - 1) : ℝ) <
+      2 * n * (j * ((3 + j) * (3 + j - 1) + 2) + 2 * (3 + j)) := by
+    have h4 : (0 : ℝ) < 4 * j ^ 3 + 14 * j ^ 2 + 20 * j + 2 := by positivity
+    linarith
+  refine (mul_lt_mul_of_pos_right h3 h1).trans_eq ?_
+  ring
 
 theorem links_pos (hm : 2 ≤ m) : 0 < m * (m - 1) / 2 := by
   have : 2 * 1 ≤ m * (m - 1) := Nat.mul_le_mul hm (by omega)
   omega
 
-/-- The partition of a ring of `n ≥ 4` cliques with `m ≥ 4` nodes into groups of `t` consecutive
+/-- The partition of a ring of `n` cliques with `m ≥ 3` nodes into groups of `t` consecutive
 cliques has maximal modularity when `t` divides `n` and
 `t (t - 1) (m (m - 1) + 2) ≤ 2 n ≤ t (t + 1) (m (m - 1) + 2)`. -/
-theorem isOptimal_groups (h : IsRingOfCliques G m c) (hm : 4 ≤ m) (hn : 4 ≤ n) {t : ℕ}
+theorem isOptimal_groups (h : IsRingOfCliques G m c) (hm : 3 ≤ m) {t : ℕ}
     (ht : 0 < t) (htn : t ∣ n) (hlt : t < n) (h₁ : t * (t - 1) * (m * (m - 1) + 2) ≤ 2 * n)
     (h₂ : 2 * n ≤ t * (t + 1) * (m * (m - 1) + 2)) : IsOptimal G (groups c t) := by
   have := h.neZero
@@ -196,31 +205,30 @@ theorem isOptimal_groups (h : IsRingOfCliques G m c) (hm : 4 ≤ m) (hn : 4 ≤ 
   refine (hP P').trans ?_
   rw [h.toIsRing.modularity_groups h.internalLinks_eq ht htn hlt]
   exact h.toIsRing.modularity_le_groups h.internalLinks_eq (links_pos (by omega)) ht htn2
-    (h.exists_superset hm hn hP) (by linarith) (by linarith)
+    (h.exists_superset hm hP) (by linarith) (by linarith)
 
-/-- For at most `m (m - 1) + 2` cliques, the partition into the cliques has maximal modularity
-(`sec5:singleOptimal`). -/
-theorem isOptimal_single (h : IsRingOfCliques G m c) (hm : 4 ≤ m) (hn : 4 ≤ n)
+/-- For at most `m (m - 1) + 2` cliques with `m ≥ 3` nodes, the partition into the cliques has
+maximal modularity (`sec5:singleOptimal`). -/
+theorem isOptimal_single (h : IsRingOfCliques G m c) (hm : 3 ≤ m)
     (hM : n ≤ m * (m - 1) + 2) : IsOptimal G (labelPartition c) := by
   have := h.neZero
   have h1 : labelPartition c = groups c 1 := labelPartition_congr fun u v => by
     rw [Nat.div_one, Nat.div_one, (ZMod.val_injective n).eq_iff]
   rw [h1]
-  exact h.isOptimal_groups hm hn one_pos (one_dvd n) (by omega) (by simp) (by omega)
+  have := h.three_le
+  exact h.isOptimal_groups hm one_pos (one_dvd n) (by omega) (by simp) (by omega)
 
-/-- For an even number `n` of cliques with `m (m - 1) + 2 ≤ n ≤ 3 (m (m - 1) + 2)`, the partition
-into pairs of consecutive cliques has maximal modularity (`sec5:pairsOptimal`). -/
-theorem isOptimal_pairs (h : IsRingOfCliques G m c) (hm : 4 ≤ m) (hn : Even n)
+/-- For an even number `n` of cliques with `m ≥ 3` nodes, `m (m - 1) + 2 ≤ n ≤ 3 (m (m - 1) + 2)`,
+the partition into pairs of consecutive cliques has maximal modularity (`sec5:pairsOptimal`). -/
+theorem isOptimal_pairs (h : IsRingOfCliques G m c) (hm : 3 ≤ m) (hn : Even n)
     (h₁ : m * (m - 1) + 2 ≤ n) (h₂ : n ≤ 3 * (m * (m - 1) + 2)) : IsOptimal G (groups c 2) := by
-  have h4 : 4 ≤ n := by
-    have := h.three_le
-    obtain ⟨k, rfl⟩ := hn
-    omega
-  exact h.isOptimal_groups hm h4 two_pos hn.two_dvd (by omega) (by omega) (by omega)
+  have := h.three_le
+  exact h.isOptimal_groups hm two_pos hn.two_dvd (by omega) (by omega) (by omega)
 
-/-- For an even number `n` of cliques with `m (m - 1) + 2 < n < 3 (m (m - 1) + 2)`, every module of
-a partition of maximal modularity is a pair of consecutive cliques (`sec5:pairsOptimal`). -/
-theorem eq_pair_of_isOptimal (h : IsRingOfCliques G m c) (hm : 4 ≤ m) (hn : Even n)
+/-- For an even number `n` of cliques with `m ≥ 3` nodes, `m (m - 1) + 2 < n < 3 (m (m - 1) + 2)`,
+every module of a partition of maximal modularity is a pair of consecutive cliques
+(`sec5:pairsOptimal`). -/
+theorem eq_pair_of_isOptimal (h : IsRingOfCliques G m c) (hm : 3 ≤ m) (hn : Even n)
     (h₁ : m * (m - 1) + 2 < n) (h₂ : n < 3 * (m * (m - 1) + 2)) (hP : IsOptimal G P) :
     ∀ s ∈ P.parts, ∃ i, s = block c i ∪ block c (i + 1) := by
   have := h.neZero
@@ -232,7 +240,7 @@ theorem eq_pair_of_isOptimal (h : IsRingOfCliques G m c) (hm : 4 ≤ m) (hn : Ev
     have := Nat.mul_div_cancel' (Nat.even_mul_pred_self m).two_dvd
     omega
   rw [← hl] at h₁ h₂
-  have hsub := h.exists_superset hm h4 hP
+  have hsub := h.exists_superset hm hP
   have hQ : modularity G P = 1 - (2 : ℕ) / n - 1 / ((2 : ℕ) * ((m * (m - 1) / 2 : ℕ) + 1)) := by
     refine le_antisymm (h.toIsRing.modularity_le_groups h.internalLinks_eq (links_pos (by omega))
       two_pos (by omega) hsub (by omega) (by omega)) ?_

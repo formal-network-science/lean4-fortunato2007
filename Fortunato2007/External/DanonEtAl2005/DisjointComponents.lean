@@ -9,11 +9,11 @@ public import Mathlib.LinearAlgebra.Matrix.Defs
 L. Danon, A. Díaz-Guilera, J. Duch and A. Arenas, *Comparing community structure identification*,
 Journal of Statistical Mechanics (2005) P09008, Section 2.
 
-A network comprised of `n_c` fully connected components, of the same size, with no links between
-them, divided into `n_c` communities that correspond exactly to the components, has the modularity
-`∑_i (e_ii - a_i²) = 1 - 1/n_c`, which tends to `1` as `n_c` gets large. Here `e_ij` is the fraction
-of links between the communities `i` and `j`, so that `e_ii = 1/n_c` and `e_ij = 0` for `i ≠ j`, and
-`a_i = ∑_j e_ij`. -/
+A network comprised of `n_c` fully connected components with no links between them (all of the same
+size, which the source leaves implicit), divided into `n_c` communities that correspond exactly to
+the components, has the modularity `∑_i (e_ii - a_i²) = 1 - 1/n_c`, which tends to `1` as `n_c` gets
+large. Here `e_ij` is the fraction of links between the communities `i` and `j`, so that `e_ii =
+1/n_c` and `e_ij = 0` for `i ≠ j`, and `a_i = ∑_j e_ij`. -/
 
 @[expose] public section
 

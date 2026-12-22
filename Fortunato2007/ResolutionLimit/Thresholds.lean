@@ -7,9 +7,9 @@ public import Mathlib.Analysis.Real.Sqrt
 
 Eqs. (16) and (17) of the paper: for two modules with `l` internal links each, merging them can
 raise the modularity only if `l < L/4`, the value `l_R^max` reached by two modules whose external
-links all join them to each other; and when each module has a single link to the other and a single
-link to the rest of the network, merging them raises the modularity exactly when `l + 1 < √(L/2)`.
--/
+links, twice as many as the internal ones, all join them to each other; and when each module has a
+single link to the other and a single link to the rest of the network, merging them raises the
+modularity exactly when `l + 1 < √(L/2)`. -/
 
 @[expose] public section
 
@@ -113,8 +113,8 @@ theorem equation16_iff (h : IsMerge A B M₁ M₂) (hr : LinkRatios G M₁ M₂ 
   rw [mul_comm _ (2 : ℝ), ← mul_assoc]
   constructor <;> intro H <;> linarith
 
-/-- **Eq. (16)** (`eq14`), for `a₁ = a₂ = 2` and `b₁ = b₂ = 0`: merging the two modules does not lower
-the modularity exactly when `l ≤ L/4`. -/
+/-- **Eq. (16)** (`eq14`), for `a₁ = a₂ = 2` and `b₁ = b₂ = 0`: merging the two modules does not
+lower the modularity exactly when `l ≤ L/4`. -/
 theorem equation16_le_iff (h : IsMerge A B M₁ M₂) (hr : LinkRatios G M₁ M₂ 2 2 0 0)
     (hl₁ : 0 < internalLinks G M₁) :
     modularity G A ≤ modularity G B ↔ (internalLinks G M₁ : ℝ) ≤ linkCount G / 4 := by
@@ -186,27 +186,39 @@ theorem modularity_sub_singleLinks : modularity G B - modularity G A =
   field_simp
   ring
 
+omit h in
+/-- The ratios of Eq. (13) in the case of single links: `a_i = b_i = 1/l_i`. -/
+theorem linkRatios_singleLinks (h₁ : 0 < internalLinks G M₁) (h₂ : 0 < internalLinks G M₂) :
+    LinkRatios G M₁ M₂ (1 / internalLinks G M₁) (1 / internalLinks G M₂)
+      (1 / internalLinks G M₁) (1 / internalLinks G M₂) := by
+  have h₁' : (internalLinks G M₁ : ℝ) ≠ 0 := by exact_mod_cast h₁.ne'
+  have h₂' : (internalLinks G M₂ : ℝ) ≠ 0 := by exact_mod_cast h₂.ne'
+  constructor
+  · rw [hint, one_div_mul_cancel h₁', Nat.cast_one]
+  · rw [hint, one_div_mul_cancel h₂', Nat.cast_one]
+  · rw [hout₁, one_div_mul_cancel h₁', Nat.cast_one]
+  · rw [hout₂, one_div_mul_cancel h₂', Nat.cast_one]
+
 /-- **Eq. (17)** (`eq15`), for modules that need not have the same number of internal links
-(`sec4:unequal`): in the case of single links, `ΔQ ≥ 0` exactly when `(l₁ + 1)(l₂ + 1) ≤ L/2`. -/
-theorem equation17_unequal : modularity G A ≤ modularity G B ↔
-    ((internalLinks G M₁ + 1) * (internalLinks G M₂ + 1) : ℝ) ≤ linkCount G / 2 := by
+(`sec4:unequal`): in the case of single links, `ΔQ ≥ 0` exactly when `(l₁ + 1)(l₂ + 1) ≤ L/2`, and
+`ΔQ > 0` exactly when the inequality is strict. This is Eq. (15) with `a_i = b_i = 1/l_i`; for a
+module without internal links, where these ratios have no meaning, it is `ΔQ` itself. -/
+theorem equation17_unequal :
+    (modularity G A ≤ modularity G B ↔
+      ((internalLinks G M₁ + 1) * (internalLinks G M₂ + 1) : ℝ) ≤ linkCount G / 2) ∧
+    (modularity G A < modularity G B ↔
+      ((internalLinks G M₁ + 1) * (internalLinks G M₂ + 1) : ℝ) < linkCount G / 2) := by
   have hL := linkCount_pos_of_link hint
   rcases (internalLinks G M₁).eq_zero_or_pos.imp_right fun h₁ =>
       (internalLinks G M₂).eq_zero_or_pos.imp_right fun h₂ => And.intro h₁ h₂ with h0 | h0 | ⟨h₁, h₂⟩
-  -- The ratios `1/l₁` and `1/l₂` have no meaning for a module without internal links.
   iterate 2
-    rw [← sub_nonneg, modularity_sub_singleLinks h hint hout₁ hout₂,
-      le_div_iff₀ (by positivity), zero_mul]
-    constructor <;> intro H <;> linarith
+    rw [← sub_nonneg, ← sub_pos (b := modularity G A),
+      modularity_sub_singleLinks h hint hout₁ hout₂, le_div_iff₀ (by positivity),
+      lt_div_iff₀ (by positivity), zero_mul]
+    constructor <;> constructor <;> intro H <;> linarith
   · have h₁' : (0 : ℝ) < internalLinks G M₁ := by exact_mod_cast h₁
     have h₂' : (0 : ℝ) < internalLinks G M₂ := by exact_mod_cast h₂
-    have hr : LinkRatios G M₁ M₂ (1 / internalLinks G M₁) (1 / internalLinks G M₂)
-        (1 / internalLinks G M₁) (1 / internalLinks G M₂) :=
-      ⟨by rw [hint, one_div_mul_cancel h₁'.ne', Nat.cast_one],
-        by rw [hint, one_div_mul_cancel h₂'.ne', Nat.cast_one],
-        by rw [hout₁, one_div_mul_cancel h₁'.ne', Nat.cast_one],
-        by rw [hout₂, one_div_mul_cancel h₂'.ne', Nat.cast_one]⟩
-    rw [modularity_le_iff h hr (by positivity) (by positivity) (by positivity) (by positivity) h₁]
+    have hr := linkRatios_singleLinks hint hout₁ hout₂ h₁ h₂
     have h3 : (2 * linkCount G * (1 / internalLinks G M₁) /
         ((1 / internalLinks G M₁ + 1 / internalLinks G M₁ + 2) *
           (1 / internalLinks G M₂ + 1 / internalLinks G M₂ + 2)) : ℝ) =
@@ -214,27 +226,30 @@ theorem equation17_unequal : modularity G A ≤ modularity G B ↔
           ((internalLinks G M₁ + 1) * (internalLinks G M₂ + 1)) := by
       field_simp
       ring
-    rw [h3, le_div_iff₀ (by positivity), mul_le_mul_iff_right₀ h₂']
+    rw [modularity_le_iff h hr (by positivity) (by positivity) (by positivity) (by positivity) h₁,
+      modularity_lt_iff h hr (by positivity) (by positivity) (by positivity) (by positivity) h₁,
+      h3, le_div_iff₀ (by positivity), mul_le_mul_iff_right₀ h₂', lt_div_iff₀ (by positivity),
+      mul_lt_mul_iff_right₀ h₂']
+    exact ⟨Iff.rfl, Iff.rfl⟩
 
 variable (hl : internalLinks G M₁ = internalLinks G M₂)
 include hl
 
 /-- **Eq. (17)** (`eq15`): for two modules with `l` internal links each, joined by one link and each
 with one link to the rest of the network, inequality (15) is not satisfied, that is, `ΔQ ≥ 0`,
-exactly when `l ≤ √(L/2) - 1`. -/
+exactly when `l ≤ √(L/2) - 1`. The paper has `l < √(L/2)`, which is necessary
+(`lt_sqrt_of_equation17`) but not sufficient (`IsRingOfCliques.equation17_counterexample`). -/
 theorem equation17 : modularity G A ≤ modularity G B ↔
     (internalLinks G M₁ : ℝ) ≤ √(linkCount G / 2) - 1 := by
-  rw [equation17_unequal h hint hout₁ hout₂, ← hl, le_sub_iff_add_le,
+  rw [(equation17_unequal h hint hout₁ hout₂).1, ← hl, le_sub_iff_add_le,
     Real.le_sqrt' (by positivity), sq]
 
 /-- Merging the two modules of Eq. (17) raises the modularity exactly when `l < √(L/2) - 1`
 (`eq15`). -/
 theorem equation17_lt : modularity G A < modularity G B ↔
     (internalLinks G M₁ : ℝ) < √(linkCount G / 2) - 1 := by
-  have hL := linkCount_pos_of_link hint
-  rw [lt_sub_iff_add_lt (b := (1 : ℝ)), Real.lt_sqrt (by positivity), sq, ← sub_pos,
-    modularity_sub_singleLinks h hint hout₁ hout₂, ← hl, div_pos_iff_of_pos_right (by positivity)]
-  constructor <;> intro H <;> linarith
+  rw [(equation17_unequal h hint hout₁ hout₂).2, ← hl, lt_sub_iff_add_lt,
+    Real.lt_sqrt (by positivity), sq]
 
 /-- The bound `l < l_R^min = √(L/2)` of the paper is necessary for a merger that does not lower the
 modularity (`eq15`). -/
@@ -243,8 +258,10 @@ theorem lt_sqrt_of_equation17 (hQ : modularity G A ≤ modularity G B) :
   have := (equation17 h hint hout₁ hout₂ hl).1 hQ
   linarith
 
-/-- The number of internal links of the merged module is `l_S = 2 l + 1`, and the merger does not
-lower the modularity exactly when `l_S ≤ √(2L) - 1` (`eq19`). -/
+/-- **Eq. (21)** (`eq19`): the merged module of Eq. (17) has `l_S = 2 l + 1` internal links, and the
+merger does not lower the modularity exactly when `l_S ≤ √(2L) - 1`. The paper has `l_S < √(2L)`,
+which is the exact condition, up to equality, when the merged module has no external links
+(`modularity_le_iff_of_component`). -/
 theorem equation21_iff : modularity G A ≤ modularity G B ↔
     (internalLinks G (M₁ ∪ M₂) : ℝ) ≤ √(2 * linkCount G) - 1 := by
   have h1 : √(2 * linkCount G : ℝ) = 2 * √(linkCount G / 2) := by

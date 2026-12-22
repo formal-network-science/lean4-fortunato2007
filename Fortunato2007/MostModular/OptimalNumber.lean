@@ -3,6 +3,7 @@ module
 public import Fortunato2007.MostModular.Ring
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Algebra.Order.Floor.Semiring
@@ -18,7 +19,7 @@ open Finset Filter Topology
 
 namespace Fortunato2007
 
-variable {m m' L : ℝ}
+variable {m L : ℝ}
 
 /-- **Eq. (10)** (`eq7`): `dQ_M(m, L)/dm = -1/L + 1/m²`. -/
 theorem equation10 (L : ℝ) (hm : m ≠ 0) :
@@ -34,70 +35,52 @@ theorem deriv_maxModularity_eq_zero_iff (hm : 0 < m) (hL : 0 < L) :
   rw [(equation10 L hm.ne').deriv, eq_comm (b := √L), Real.sqrt_eq_iff_eq_sq hL.le hm.le]
   rw [neg_add_eq_zero, div_eq_div_iff hL.ne' (by positivity), one_mul, one_mul, eq_comm]
 
-/-- `Q_M(m, L)` falls short of `1 - 2/√L` by `(m - √L)² / (m L)`. -/
-theorem maxModularity_eq_sub (hm : 0 < m) (hL : 0 < L) :
-    maxModularity m L = 1 - 2 / √L - (m - √L) ^ 2 / (m * L) := by
+/-- The derivative of Eq. (10) is positive below `√L`, so `Q_M(m, L)` increases with `m` up to
+there. -/
+theorem strictMonoOn_maxModularity (L : ℝ) :
+    StrictMonoOn (fun m => maxModularity m L) (Set.Ioc 0 √L) := by
+  refine strictMonoOn_of_deriv_pos (convex_Ioc _ _)
+    (fun x hx => (equation10 L hx.1.ne').continuousAt.continuousWithinAt) fun x hx => ?_
+  rw [interior_Ioc] at hx
+  rw [(equation10 L hx.1.ne').deriv]
+  linarith [one_div_lt_one_div_of_lt (pow_pos hx.1 2) ((Real.lt_sqrt hx.1.le).1 hx.2)]
+
+/-- The derivative of Eq. (10) is negative above `√L`, so `Q_M(m, L)` decreases with `m` from there.
+-/
+theorem strictAntiOn_maxModularity (hL : 0 < L) :
+    StrictAntiOn (fun m => maxModularity m L) (Set.Ici √L) := by
   have hs : 0 < √L := Real.sqrt_pos.2 hL
-  have h : L = √L ^ 2 := (Real.sq_sqrt hL.le).symm
-  rw [maxModularity]
-  generalize √L = s at *
-  subst h
-  field_simp
-  ring
+  refine strictAntiOn_of_deriv_neg (convex_Ici _)
+    (fun x hx => (equation10 L (hs.trans_le hx).ne').continuousAt.continuousWithinAt) fun x hx => ?_
+  rw [interior_Ici] at hx
+  have hx0 : 0 < x := hs.trans hx
+  rw [(equation10 L hx0.ne').deriv]
+  linarith [one_div_lt_one_div_of_lt hL ((Real.sqrt_lt' hx0).1 hx)]
 
-/-- **Eq. (11)** (`eq8`): `Q_M(√L, L) = 1 - 2/√L`. -/
-theorem equation11 (hL : 0 < L) : maxModularity (√L) L = 1 - 2 / √L := by
-  rw [maxModularity_eq_sub (Real.sqrt_pos.2 hL) hL]
-  simp
-
-/-- The point `m = √L` is the absolute maximum of `Q_M(m, L)`, and the only one
-(`sec3:absoluteMax`). -/
+/-- The zero `m = √L` of the derivative is the absolute maximum of `Q_M(m, L)`, and the only one
+(`sec3:absoluteMax`): the derivative is positive before it and negative after it. -/
 theorem maxModularity_le (hm : 0 < m) (hL : 0 < L) :
     maxModularity m L ≤ maxModularity (√L) L ∧
       (maxModularity m L = maxModularity (√L) L ↔ m = √L) := by
-  rw [equation11 hL, maxModularity_eq_sub hm hL]
-  have : 0 < m * L := by positivity
-  refine ⟨by linarith [div_nonneg (sq_nonneg (m - √L)) this.le], ?_⟩
-  rw [sub_eq_self, div_eq_zero_iff, or_iff_left this.ne', sq_eq_zero_iff, sub_eq_zero]
+  have hs : 0 < √L := Real.sqrt_pos.2 hL
+  rcases lt_trichotomy m √L with h | rfl | h
+  · have := strictMonoOn_maxModularity L ⟨hm, h.le⟩ ⟨hs, le_rfl⟩ h
+    exact ⟨this.le, iff_of_false this.ne h.ne⟩
+  · simp
+  · have := strictAntiOn_maxModularity hL Set.self_mem_Ici h.le h
+    exact ⟨this.le, iff_of_false this.ne h.ne'⟩
 
-/-- The difference of two values of `Q_M`. -/
-theorem maxModularity_sub (hm : 0 < m) (hm' : 0 < m') (hL : 0 < L) :
-    maxModularity m L - maxModularity m' L = (m' - m) * (m * m' - L) / (m * m' * L) := by
-  rw [maxModularity, maxModularity]
-  field_simp
+/-- **Eq. (11)** (`eq8`): `Q_M(√L, L) = 1 - 2/√L`. -/
+theorem equation11 (L : ℝ) : maxModularity (√L) L = 1 - 2 / √L := by
+  rw [maxModularity, Real.sqrt_div_self']
   ring
 
-/-- A network with more than `√L` modules is less modular: its modularity is lower than the maximum of
-Eq. (11) (`sec3:lessModular`). -/
+/-- For more than `√L` modules, `Q_M(m, L)` is lower than the maximum of Eq. (11)
+(`sec3:lessModular`): a ring-like configuration with more modules is less modular. -/
 theorem maxModularity_lt_max (hL : 0 < L) (h : √L < m) : maxModularity m L < 1 - 2 / √L := by
   have := maxModularity_le ((Real.sqrt_pos.2 hL).trans h) hL
-  rw [← equation11 hL]
+  rw [← equation11 L]
   exact this.1.lt_of_ne fun e => h.ne' (this.2.1 e)
-
-/-- For more than `√L` modules, `Q_M(m, L)` decreases with `m`. -/
-theorem maxModularity_lt (hL : 0 < L) (hm : √L ≤ m) (h : m < m') :
-    maxModularity m' L < maxModularity m L := by
-  have h0 : 0 < m := (Real.sqrt_pos.2 hL).trans_le hm
-  have h1 : L ≤ m * m := (Real.sqrt_le_left h0.le).1 hm |>.trans_eq (sq m)
-  have h2 := maxModularity_sub h0 (h0.trans h) hL
-  have : 0 < (m' - m) * (m * m' - L) / (m * m' * L) := by
-    have : m * m < m * m' := by gcongr
-    have := h0.trans h
-    apply div_pos (mul_pos (by linarith) (by linarith)) (by positivity)
-  linarith
-
-/-- For fewer than `√L` modules, `Q_M(m, L)` increases with `m`. -/
-theorem maxModularity_lt' (hL : 0 < L) (h0 : 0 < m) (h : m < m') (hm : m' ≤ √L) :
-    maxModularity m L < maxModularity m' L := by
-  have h1 : m' * m' ≤ L := by
-    have := (Real.le_sqrt' (h0.trans h)).1 hm
-    rwa [sq] at this
-  have h2 := maxModularity_sub (h0.trans h) h0 hL
-  have : 0 < (m - m') * (m' * m - L) / (m' * m * L) := by
-    have : m' * m < m' * m' := by have := h0.trans h; gcongr
-    have := h0.trans h
-    exact div_pos (mul_pos_of_neg_of_neg (by linarith) (by linarith)) (by positivity)
-  linarith
 
 /-- Among whole numbers of modules, the maximum is reached at one of the two integers closest to
 `√L`, `⌊√L⌋` and `⌊√L⌋ + 1` (`sec3:integer`). -/
@@ -108,23 +91,25 @@ theorem maxModularity_natCast_le {k : ℕ} (hk : 0 < k) (hL : 1 ≤ L) :
   · refine le_max_of_le_left ?_
     rcases h.eq_or_lt with rfl | h
     · exact le_rfl
-    · exact (maxModularity_lt' hL0 (by exact_mod_cast hk) (by exact_mod_cast h)
-        (Nat.floor_le (Real.sqrt_nonneg L))).le
+    · have hs := Nat.floor_le (Real.sqrt_nonneg L)
+      have h' : (k : ℝ) < ⌊√L⌋₊ := by exact_mod_cast h
+      have hk' : (0 : ℝ) < k := by exact_mod_cast hk
+      exact (strictMonoOn_maxModularity L ⟨hk', h'.le.trans hs⟩ ⟨hk'.trans h', hs⟩ h').le
   · refine le_max_of_le_right ?_
     rcases (Nat.succ_le_of_lt h).eq_or_lt with h | h
     · rw [← h]
-    · refine (maxModularity_lt hL0 ?_ (by exact_mod_cast h)).le
-      push_cast
-      exact (Nat.lt_floor_add_one _).le
+    · have hs : √L ≤ (⌊√L⌋₊ + 1 : ℕ) := by
+        push_cast
+        exact (Nat.lt_floor_add_one _).le
+      have h' : ((⌊√L⌋₊ + 1 : ℕ) : ℝ) < k := by exact_mod_cast h
+      exact (strictAntiOn_maxModularity hL0 hs (hs.trans h'.le) h').le
 
 /-- The maximal modularity `1 - 2/√L` approaches `1` as `L` goes to infinity (`sec3:limit`). -/
 theorem tendsto_equation11 : Tendsto (fun L => maxModularity (√L) L) atTop (𝓝 1) := by
   have h : Tendsto (fun L : ℝ => 1 - 2 / √L) atTop (𝓝 (1 - 0)) :=
     tendsto_const_nhds.sub (tendsto_const_nhds.div_atTop Real.tendsto_sqrt_atTop)
   rw [sub_zero] at h
-  refine h.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with L hL
-  rw [equation11 hL]
+  exact h.congr fun L => (equation11 L).symm
 
 /-- At `m = √L` the number of links in each module, `L/m - 1`, is `√L - 1` (`sec3:links`). -/
 theorem links_per_module : L / √L - 1 = √L - 1 := by

@@ -7,7 +7,9 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.EdgeConnectivity
 
 In a connected network where no link is a bridge, every module other than the whole network has at
 least two external links, so a partition into `m ≥ 2` modules has at least `m` links between them.
-For these networks `Q_M(L) = 1 - 2/√L` is a bound for the modularity of every partition. -/
+For these networks, when `L ≥ 4`, `Q_M(L) = 1 - 2/√L` is a bound for the modularity of every
+partition. This is the second part of Proposition 10 of McDiarmid and Skerman, *Modularity of
+regular and treelike graphs*, Journal of Complex Networks 6 (2018), 596–619, with the same proof. -/
 
 @[expose] public section
 
@@ -76,7 +78,7 @@ theorem modularity_le_of_two_le_externalLinks (hL : 4 ≤ linkCount G)
       omega
     have h5 : (#P.parts : ℝ) / linkCount G ≤ interLinks G P / linkCount G := by gcongr
     have h6 := (maxModularity_le (by exact_mod_cast hm : (0 : ℝ) < #P.parts) hL').1
-    rw [equation11 hL', maxModularity] at h6
+    rw [equation11, maxModularity] at h6
     linarith
 
 /-- For a connected network without bridges and with `L ≥ 4` links, `Q_M(L) = 1 - 2/√L` bounds the

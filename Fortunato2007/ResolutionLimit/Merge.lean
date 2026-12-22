@@ -109,6 +109,21 @@ theorem totalDegree_right (h : LinkRatios G M₁ M₂ a₁ a₂ b₁ b₂) (hd :
     (totalDegree G M₂ : ℝ) = (a₂ + b₂ + 2) * internalLinks G M₂ :=
   h.symm.totalDegree_left hd.symm
 
+/-- "Each of the coefficients `a₁`, `a₂`, `b₁` and `b₂` must be less than two" (`sec4:lessThanTwo`):
+for a module `M₁` with `l₁^out < 2 l₁`, as in Eq. (5), `a₁ + b₁ < 2`. The same holds for `M₂`, by
+`LinkRatios.symm`. -/
+theorem lt_two (h : LinkRatios G M₁ M₂ a₁ a₂ b₁ b₂) (hd : Disjoint M₁ M₂) (ha₁ : 0 ≤ a₁)
+    (hb₁ : 0 ≤ b₁) (hM : externalLinks G M₁ < 2 * internalLinks G M₁) :
+    a₁ + b₁ < 2 ∧ a₁ < 2 ∧ b₁ < 2 := by
+  have h1 := h.totalDegree_left hd
+  rw [totalDegree_eq_add] at h1
+  have h2 : (externalLinks G M₁ : ℝ) < 2 * internalLinks G M₁ := by exact_mod_cast hM
+  push_cast at h1
+  have h3 : a₁ + b₁ < 2 := by
+    by_contra! H
+    nlinarith [mul_nonneg (sub_nonneg.2 H) (Nat.cast_nonneg (internalLinks G M₁) : (0 : ℝ) ≤ _)]
+  exact ⟨h3, by linarith, by linarith⟩
+
 /-- Two modules with internal links have ratios of external to internal links. -/
 theorem exists_of_pos (h₁ : 0 < internalLinks G M₁) (h₂ : 0 < internalLinks G M₂) :
     ∃ a₁ a₂ b₁ b₂ : ℝ, 0 ≤ a₁ ∧ 0 ≤ a₂ ∧ 0 ≤ b₁ ∧ 0 ≤ b₂ ∧ LinkRatios G M₁ M₂ a₁ a₂ b₁ b₂ := by

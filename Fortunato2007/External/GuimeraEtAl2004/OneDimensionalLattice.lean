@@ -13,8 +13,8 @@ complex networks*, Physical Review E 70, 025101(R) (2004), Eqs. (3) and (4).
 
 For a one-dimensional lattice with `S` nodes, each one connected to its two neighbors, divided into
 `r` modules of contiguous nodes of the same size, the modularity is `(S - r)/S - 1/r`. It is largest
-for `r = √S`, where it is `1 - 2/√S`. The argument is the identity
-`(S - r)/S - 1/r = 1 - 2/√S - (r - √S)² / (r S)`. -/
+for `r = √S`, where it is `1 - 2/√S`. The source only says that "one can show" this; the proof here
+is the identity `(S - r)/S - 1/r = 1 - 2/√S - (r - √S)² / (r S)`. -/
 
 @[expose] public section
 

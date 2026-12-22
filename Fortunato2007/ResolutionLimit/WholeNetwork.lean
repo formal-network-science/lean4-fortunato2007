@@ -44,6 +44,20 @@ theorem modularity_eq_of_halves (h : IsMerge A B M₁ M₂) (hV : M₁ ∪ M₂ 
     exact le_antisymm ((equation16_le_iff h hr hl₁).2 h₁'.le)
       (not_lt.1 fun H => ((equation16_iff h hr hl₁).1 H).ne h₁')
 
+/-- Merging a pair of modules can give a structure with `2 l_R^min = √(2L)` internal links or more
+(`sec5:largest`): the merger of the two halves of a network does not lower the modularity and gives
+the whole network, with `L ≥ √(2L)` links. -/
+theorem sqrt_le_of_halves (h : IsMerge A B M₁ M₂) (hV : M₁ ∪ M₂ = univ)
+    (h₁ : 4 * internalLinks G M₁ = linkCount G) (h₂ : 4 * internalLinks G M₂ = linkCount G)
+    (hint : 2 * linksBetween G M₁ M₂ = linkCount G) (hL : 0 < linkCount G) :
+    modularity G A ≤ modularity G B ∧
+      √(2 * linkCount G) ≤ (internalLinks G (M₁ ∪ M₂) : ℝ) := by
+  obtain ⟨hQ, hS⟩ := modularity_eq_of_halves h hV h₁ h₂ hint
+  refine ⟨hQ.le, ?_⟩
+  have h2 : (2 : ℝ) ≤ linkCount G := by exact_mod_cast (by omega : 2 ≤ linkCount G)
+  rw [hS, Real.sqrt_le_left (by linarith)]
+  nlinarith
+
 /-- Two copies of `k` nodes, where each node is linked to all the nodes of both copies except itself
 and its counterpart. -/
 def twoFuzzy (k : ℕ) : SimpleGraph (Bool × Fin k) where

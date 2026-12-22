@@ -54,6 +54,7 @@ import all Fortunato2007.MostModular.RingGroups
 import all Fortunato2007.MostModular.RingNetwork
 import all Fortunato2007.NullModel
 import all Fortunato2007.Partitions
+import all Fortunato2007.ResolutionLimit.Components
 import all Fortunato2007.ResolutionLimit.Merge
 import all Fortunato2007.ResolutionLimit.Thresholds
 import all Fortunato2007.ResolutionLimit.WeakModules
@@ -115,7 +116,7 @@ meta def paperResults : List (String × Name) :=
    ("eq2ter", ``Fortunato2007.equation4),
    ("sec2:disconnected", ``Fortunato2007.externalLinks_eq_zero_iff),
    ("sec2:disconnected", ``Fortunato2007.isModule_iff_of_externalLinks_eq_zero),
-   ("sec2:upperLimit", ``Fortunato2007.upperLimit_lt),
+   ("sec2:upperLimit", ``Fortunato2007.IsModule.lt_upperLimit),
    ("sec2:weak", ``Fortunato2007.isWeakCommunity_iff),
    ("sec2:weak", ``Fortunato2007.isWeakCommunity_iff_lt_two),
    ("sec2:interval", ``Fortunato2007.upperLimit_mem_Icc),
@@ -130,7 +131,7 @@ meta def paperResults : List (String × Name) :=
    ("eq3", ``Fortunato2007.equation6_cliques),
    ("sec3:maximalValue", ``Fortunato2007.modularity_le_one_sub_inv_card),
    ("sec3:cliquesLimit", ``Fortunato2007.tendsto_equation6),
-   ("sec2:nodes", ``Fortunato2007.modularity_congr),
+   ("sec3:nodesFree", ``Fortunato2007.modularity_congr),
    ("sec3:forest", ``Fortunato2007.internalLinks_tree_lt_clique),
    ("sec3:forest", ``Fortunato2007.modularity_forest),
    ("sec3:interLinks", ``Fortunato2007.card_parts_le_interLinks_add_one),
@@ -152,6 +153,7 @@ meta def paperResults : List (String × Name) :=
    ("sec3:nodes", ``Fortunato2007.card_le_sqrt),
    ("sec3:lessModular", ``Fortunato2007.maxModularity_lt_max),
    ("sec3:anyNetwork", ``Fortunato2007.modularity_le_one_sub_inv),
+   ("sec3:manyModules", ``Fortunato2007.modularity_lt_of_many),
    ("sec3:connected", ``Fortunato2007.modularity_le_of_connected),
    ("sec3:connectedMax", ``Fortunato2007.modularity_le_sq_of_connected),
    ("sec3:path", ``Fortunato2007.path_modularity),
@@ -166,6 +168,7 @@ meta def paperResults : List (String × Name) :=
    ("sec4:deltaPos", ``Fortunato2007.modularity_le_iff),
    ("sec4:deltaPos", ``Fortunato2007.modularity_lt_iff),
    ("sec4:smallModules", ``Fortunato2007.modularity_lt_iff_linkCount),
+   ("sec4:lessThanTwo", ``Fortunato2007.LinkRatios.lt_two),
    ("sec4:coefficient", ``Fortunato2007.coefficient_le),
    ("sec4:firstCase", ``Fortunato2007.coefficient_firstCase),
    ("eq14", ``Fortunato2007.equation16),
@@ -188,6 +191,7 @@ meta def paperResults : List (String × Name) :=
    ("sec5:independent", ``Fortunato2007.isRingOfCliques_ringOf),
    ("sec5:example", ``Fortunato2007.IsRingOfCliques.example_values),
    ("sec5:difference", ``Fortunato2007.IsRingOfCliques.modularity_pairs_sub),
+   ("sec5:difference", ``Fortunato2007.IsRingOfCliques.difference_strictMono),
    ("sec5:cliquesAreModules", ``Fortunato2007.IsRingOfCliques.isModule_block),
    ("sec5:singleOptimal", ``Fortunato2007.IsRingOfCliques.isOptimal_single),
    ("sec5:pairsOptimal", ``Fortunato2007.IsRingOfCliques.isOptimal_pairs),
@@ -202,6 +206,9 @@ meta def paperResults : List (String × Name) :=
    ("sec5:interconnected", ``Fortunato2007.modularity_le_of_le_sqrt),
    ("sec5:interconnected", ``Fortunato2007.twoTriangles_modularity),
    ("eq19", ``Fortunato2007.equation21_iff),
+   ("sec5:component", ``Fortunato2007.IsOptimal.exists_superset_of_component),
+   ("sec5:component", ``Fortunato2007.modularity_le_iff_of_component),
+   ("sec5:largest", ``Fortunato2007.sqrt_le_of_halves),
    ("sec5:arbitraryPartition", ``Fortunato2007.modularity_le_of_split),
    ("sec5:supermodule", ``Fortunato2007.coefficient_lt),
    ("sec5:wholeNetwork", ``Fortunato2007.modularity_eq_of_halves),
@@ -228,6 +235,7 @@ meta def solutionResults : List Name :=
    ``Fortunato2007Challenge.equation17,
    ``Fortunato2007Challenge.equation21,
    ``Fortunato2007Challenge.modularity_le_of_le_sqrt,
+   ``Fortunato2007Challenge.equation21_component,
    ``Fortunato2007Challenge.exists_isRingOfCliques,
    ``Fortunato2007Challenge.equation18,
    ``Fortunato2007Challenge.equation19,

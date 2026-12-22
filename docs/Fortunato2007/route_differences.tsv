@@ -1,10 +1,11 @@
 # label	±other	reason
-sec2:upperLimitOne	+sec3:anyNetwork	Eq. (11) does not bound the modularity of every network, so that no partition reaches 1 is proved from the bound 1 - 1/L, which holds for all networks
+sec2:upperLimitOne	+sec3:anyNetwork	Eq. (11) does not bound the modularity of every network; the bound 1 - 1/L, which holds for all networks, shows that none reaches 1
 sec2:upperLimitOne	+sec3:exists	that values close to 1 are reached needs a network whose modularity is 1 - 2/sqrt(L), which the paper leaves implicit
 eq3	+sec3:maximalValue	the paper asserts that the partition into the cliques has maximal modularity without an argument; the proof uses the bound 1 - 1/m for partitions into m modules
 sec3:cliquesLimit	-eq3	the limit is that of the expression 1 - 1/m, the last member of Eq. (6)
-sec3:forest	+sec3:maximalValue	the paper asserts that the modularity is maximal for a forest too; the bound 1 - 1/m gives this among the partitions into at most m modules, where it is true
+sec3:forest	+sec3:maximalValue	the arXiv version asserts that the modularity is maximal for a forest too; the bound 1 - 1/m gives this among the partitions into at most m modules, where it is true
 eq7	-eq6	the differentiated function Q_M(m, L) is the definition `maxModularity`; `equation9` is the theorem that it is the maximum for m modules
+sec3:absoluteMax	-sec3:zero	the derivative of Eq. (10) is positive before sqrt(L) and negative after it, which gives the maximum and implies that sqrt(L) is its zero
 eq8	-eq6	Q_M(m, L) is the definition `maxModularity`, evaluated at m = sqrt(L)
 eq8	-sec3:zero	the statement is the value at m = sqrt(L); that this point is the zero of the derivative is `deriv_maxModularity_eq_zero_iff`
 sec3:links	-eq6	the statement is the value of l = L/m - 1 at m = sqrt(L); that every module has L/m - 1 links at the maximum is in `equation9`

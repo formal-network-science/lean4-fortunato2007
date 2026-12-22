@@ -9,8 +9,8 @@ public import Fortunato2007.ResolutionLimit.Thresholds
 Two consecutive cliques of a ring are better merged exactly when `n > m (m - 1) + 2`. For
 `m = 5` and `n = 20` they are better kept apart although each has fewer than `√(L/2)` links, so the
 condition of Eq. (17) has to be `l ≤ √(L/2) - 1`. When `n` is larger than `2 (m (m - 1) + 2)`, or
-even and larger than `m (m - 1) + 2`, every module of a partition of maximal modularity contains at
-least two cliques, although each clique is a module in the sense of Eq. (5). -/
+even and larger than `m (m - 1) + 2`, and `m ≥ 3`, every module of a partition of maximal modularity
+contains at least two cliques, although each clique is a module in the sense of Eq. (5). -/
 
 @[expose] public section
 
@@ -96,14 +96,14 @@ theorem isModule_block (h : IsRingOfCliques G m c) (hm : 3 ≤ m) (hn : 4 ≤ n)
   rw [div_lt_iff₀ hpos]
   exact_mod_cast h2
 
-/-- When there are many cliques, `n > 2 (m (m - 1) + 2)`, or when their number is even and larger
-than `m (m - 1) + 2`, every module of a partition of maximal modularity contains two or more
-cliques (`sec5:groups`). -/
-theorem two_le_card_labelsIn (h : IsRingOfCliques G m c) [NeZero n] (hm : 4 ≤ m)
+/-- When there are many cliques with `m ≥ 3` nodes, `n > 2 (m (m - 1) + 2)`, or when their number is
+even and larger than `m (m - 1) + 2`, every module of a partition of maximal modularity contains two
+or more cliques (`sec5:groups`). -/
+theorem two_le_card_labelsIn (h : IsRingOfCliques G m c) [NeZero n] (hm : 3 ≤ m)
     (hn : 2 * (m * (m - 1) + 2) < n ∨ Even n ∧ m * (m - 1) + 2 < n) (hP : IsOptimal G P) :
     ∀ s ∈ P.parts, 2 ≤ #(labelsIn c s) := by
-  have hm2 : 4 * 3 ≤ m * (m - 1) := Nat.mul_le_mul hm (by omega)
-  have hsub := h.exists_superset hm (by omega) hP
+  have hm2 : 3 * 2 ≤ m * (m - 1) := Nat.mul_le_mul hm (by omega)
+  have hsub := h.exists_superset hm hP
   by_cases hbig : 2 * (m * (m - 1) + 2) < n
   swap
   · -- all the modules are pairs of consecutive cliques

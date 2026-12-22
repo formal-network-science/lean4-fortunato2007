@@ -12,8 +12,13 @@ public import Mathlib.Combinatorics.SimpleGraph.Star
 A connected network with `L` links partitioned into `m` modules has a modularity of at most
 `1 - (m - 1)/L - 1/m`, which is at most `(1 - 1/√L)² = 1 - 2/√L + 1/L`. The ring-like
 configurations of Eq. (9), whose `m` modules are joined by `m` links instead of `m - 1`, attain
-`1 - 2/√L` when `L` is a square. The value `1` is the least upper bound of the modularities of
-connected networks, and no network attains it. -/
+`1 - 2/√L` when `L = k²` with `k ≥ 3`. The value `1` is the least upper bound of the modularities of
+connected networks, and no network attains it.
+
+The bound `(1 - 1/√L)²` is in Proposition 10 of McDiarmid and Skerman, *Modularity of regular and
+treelike graphs*, Journal of Complex Networks 6 (2018), 596–619, with the same proof. Trajanovski,
+Wang and Van Mieghem, *Maximum modular graphs*, European Physical Journal B 85 (2012), 244, give the
+exact maximum over the connected networks with given numbers of links and of modules. -/
 
 @[expose] public section
 
@@ -46,7 +51,7 @@ theorem modularity_le_sq_of_connected (hG : G.Connected) (hL : 0 < linkCount G) 
   have hs : 0 < √(linkCount G : ℝ) := Real.sqrt_pos.2 hL'
   have h1 := modularity_le_of_connected (P := P) hG hL
   have h2 := (maxModularity_le hm hL').1
-  rw [equation11 hL', maxModularity] at h2
+  rw [equation11, maxModularity] at h2
   have h3 : (1 - 1 / √(linkCount G : ℝ)) ^ 2 = 1 - 2 / √(linkCount G) + 1 / linkCount G := by
     rw [sub_sq, div_pow, Real.sq_sqrt hL'.le]
     ring
@@ -54,6 +59,26 @@ theorem modularity_le_sq_of_connected (hG : G.Connected) (hL : 0 < linkCount G) 
   have h4 : ((#P.parts : ℝ) - 1) / linkCount G = #P.parts / linkCount G - 1 / linkCount G :=
     sub_div _ _ _
   linarith
+
+/-- "We could build many more than `√L` modules, but the corresponding network would be less
+modular": for a connected network this holds when the number `m` of modules satisfies `(m - √L)² >
+m` (`sec3:manyModules`). Then the modularity is lower than the value `1 - 2/√L` of Eq. (11). -/
+theorem modularity_lt_of_many (hG : G.Connected) (hL : 0 < linkCount G)
+    (h : (#P.parts : ℝ) < (#P.parts - √(linkCount G)) ^ 2) :
+    modularity G P < 1 - 2 / √(linkCount G) := by
+  have hL' : (0 : ℝ) < linkCount G := by exact_mod_cast hL
+  have hm : (0 : ℝ) < #P.parts := by exact_mod_cast card_parts_pos_of_linkCount_pos hL
+  have hs : 0 < √(linkCount G : ℝ) := Real.sqrt_pos.2 hL'
+  have hs2 : (linkCount G : ℝ) = √(linkCount G) ^ 2 := (Real.sq_sqrt hL'.le).symm
+  refine (modularity_le_of_connected (P := P) hG hL).trans_lt ?_
+  generalize √(linkCount G : ℝ) = s at *
+  generalize (#P.parts : ℝ) = m at *
+  rw [hs2, ← sub_pos]
+  have h1 : 1 - 2 / s - (1 - (m - 1) / s ^ 2 - 1 / m) = ((m - s) ^ 2 - m) / (m * s ^ 2) := by
+    field_simp
+    ring
+  rw [h1]
+  exact div_pos (by linarith) (by positivity)
 
 /-- A partition of any network with at least one link has a modularity of at most `1 - 1/L`, the
 value attained by `L` disjoint links (`sec3:anyNetwork`). -/
@@ -94,7 +119,8 @@ theorem modularity_le_one_sub_inv (hL : 0 < linkCount G) :
     linarith
 
 /-- The upper limit for the value of modularity is `1`: no partition of a network attains it
-(`sec2:upperLimitOne`). -/
+(`sec2:upperLimitOne`). The paper takes `1` from the limit of Eq. (11), which does not bound the
+modularity of every network; the bound `1 - 1/L` does. -/
 theorem modularity_lt_one : modularity G P < 1 := by
   rcases (linkCount G).eq_zero_or_pos with h | h
   · rw [modularity_of_linkCount_eq_zero h]
@@ -133,7 +159,7 @@ theorem exists_modularity_eq {k : ℕ} (hk : 3 ≤ k) :
     have h1 : √((k ^ 2 : ℕ) : ℝ) = k := by
       push_cast
       exact Real.sqrt_sq hk0.le
-    rw [modularity_ringOf hk, hcount, ← equation11 (by positivity), h1]
+    rw [modularity_ringOf hk, hcount, ← equation11, h1]
 
 /-- The modularities of the partitions of connected networks come as close to `1` as one likes: `1`
 is their least upper bound (`sec2:upperLimitOne`). -/
@@ -149,7 +175,7 @@ theorem exists_modularity_gt {x : ℝ} (hx : x < 1) :
   have hLk : (k : ℝ) ≤ linkCount G := by
     rw [hL, Nat.cast_pow]
     nlinarith
-  rw [hP, ← equation11 (by linarith)]
+  rw [hP, ← equation11]
   exact hL₀ _ (((le_max_right _ _).trans hk).trans hLk)
 
 instance : DecidableRel (SimpleGraph.pathGraph 5).Adj := fun _ _ =>

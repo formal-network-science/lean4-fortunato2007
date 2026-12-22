@@ -2,6 +2,7 @@ module
 
 public import Fortunato2007.Cliques
 public import Fortunato2007.Explicit
+public import Fortunato2007.External.DanonEtAl2005.DisjointComponents
 public import Fortunato2007.Labellings
 public import Fortunato2007.MostModular.Bounds
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -40,6 +41,12 @@ theorem interLinks_eq_zero (h : ∀ u v, G.Adj u v → P.part u = P.part v) : in
     · exact P.mem_part (mem_univ w)
     · exact h _ _ he ▸ P.mem_part (mem_univ w)
 
+/-- The members of Eq. (6): `m [l/L - (2l/2L)²] = m (1/m - 1/m²) = 1 - 1/m`, with `l = L/m`. -/
+theorem equation6_terms {m L : ℝ} (hm : m ≠ 0) (hL : L ≠ 0) :
+    m * ((L / m) / L - (2 * (L / m) / (2 * L)) ^ 2) = m * (1 / m - 1 / m ^ 2) ∧
+      m * (1 / m - 1 / m ^ 2) = 1 - 1 / m := by
+  constructor <;> field_simp
+
 /-- **Eq. (6)** (`eq3`): the modularity of a partition into `m` modules that have `L/m` links each
 and no links between them is `1 - 1/m`. The modules need not be cliques. -/
 theorem equation6 (hL : 0 < linkCount G) (h0 : interLinks G P = 0)
@@ -49,18 +56,13 @@ theorem equation6 (hL : 0 < linkCount G) (h0 : interLinks G P = 0)
     have := two_mul_interLinks G P
     rw [h0, mul_zero, eq_comm, sum_eq_zero_iff] at this
     exact this
-  rw [(modularity_eq_iff hL).2 fun s hs => ?_, h0]
-  · simp
-  · rw [totalDegree_eq_add, h1 s hs, add_zero]
-    push_cast
-    rw [hl s hs]
-    ring
-
-/-- The two expressions of Eq. (6) before the last one: `m [l/L - (2l/2L)²]` with `l = L/m`. -/
-theorem equation6_terms {m L : ℝ} (hm : m ≠ 0) (hL : L ≠ 0) :
-    m * ((L / m) / L - (2 * (L / m) / (2 * L)) ^ 2) = m * (1 / m - 1 / m ^ 2) ∧
-      m * (1 / m - 1 / m ^ 2) = 1 - 1 / m := by
-  constructor <;> field_simp
+  have hL' : (linkCount G : ℝ) ≠ 0 := by exact_mod_cast hL.ne'
+  have hm : (#P.parts : ℝ) ≠ 0 := by exact_mod_cast (card_parts_pos_of_linkCount_pos hL).ne'
+  have hterm : ∀ s ∈ P.parts, moduleTerm G s = (linkCount G / #P.parts : ℝ) / linkCount G -
+      (2 * (linkCount G / #P.parts) / (2 * linkCount G)) ^ 2 := fun s hs => by
+    rw [moduleTerm, totalDegree_eq_add, h1 s hs, add_zero, Nat.cast_mul, Nat.cast_two, hl s hs]
+  rw [modularity, sum_congr rfl hterm, sum_const, nsmul_eq_mul, (equation6_terms hm hL').1,
+    (equation6_terms hm hL').2]
 
 /-- No partition of a network into `m` modules has a modularity larger than `1 - 1/m`
 (`sec3:maximalValue`). -/
@@ -71,9 +73,9 @@ theorem modularity_le_one_sub_inv_card (hL : 0 < linkCount G) :
   linarith
 
 /-- The value `1 - 1/m` of Eq. (6) converges to `1` when the number of cliques goes to infinity
-(`sec3:cliquesLimit`). -/
-theorem tendsto_equation6 : Tendsto (fun m : ℕ => 1 - 1 / (m : ℝ)) atTop (𝓝 1) := by
-  simpa using tendsto_const_nhds.sub (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ))
+(`sec3:cliquesLimit`), as Danon et al. note. -/
+theorem tendsto_equation6 : Tendsto (fun m : ℕ => 1 - 1 / (m : ℝ)) atTop (𝓝 1) :=
+  External.DanonEtAl2005.tendsto_modularity
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {c : V → ι}
 

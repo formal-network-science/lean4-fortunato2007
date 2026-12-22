@@ -12,7 +12,9 @@ one-dimensional lattice, a ring of `S` nodes where each node is linked to its tw
 lattice has `L = S` links, and its partition into `r` modules of contiguous nodes of the same size
 has the modularity `(S - r)/S - 1/r = Q_M(r, S)`. For `S = k²` the partition into `k` modules is the
 best among all partitions, with modularity `1 - 2/√S`: the assumption of the source, that the
-modules have the same size, is not needed. -/
+modules have the same size, is not needed. McDiarmid and Skerman, *Modularity of regular and
+treelike graphs*, Journal of Complex Networks 6 (2018), 596–619, show in this way that their bound
+for networks without bridges is reached. -/
 
 @[expose] public section
 
@@ -101,8 +103,8 @@ theorem two_le_externalLinks_lattice (hS : 3 ≤ S) {s : Finset (ZMod S)} (h0 : 
 
 /-- For a lattice with `S = k²` nodes, `k ≥ 2`, the partition into `k = √S` modules of `k`
 contiguous nodes has maximal modularity among all partitions, and its modularity is `1 - 2/√S`
-(`sec3:lattice`). In particular the bound `Q_M(L) = 1 - 2/√L` is attained by connected networks
-without bridges (`sec3:bridgeless`). -/
+(`sec3:lattice`). In particular the bound of `modularity_le_of_two_le_externalLinks` is attained
+(`sec3:bridgeless`). -/
 theorem isOptimal_lattice {k : ℕ} (hk : 2 ≤ k) (hS : S = k ^ 2) :
     IsOptimal (lattice S) (groups id k) ∧
       modularity (lattice S) (groups id k) = 1 - 2 / √(linkCount (lattice S)) := by

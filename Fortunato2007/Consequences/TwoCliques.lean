@@ -51,8 +51,9 @@ theorem eq_labelPartition_of_twoCliques {W : Type*} [Fintype W] [DecidableEq W] 
     obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hm
     have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
     push_cast
-    have : (0 : ℝ) ≤ 16 * j + 10 * j ^ 2 + 2 * j ^ 3 := by positivity
-    nlinarith
+    have h1 : (0 : ℝ) < 112 + 220 * j + 186 * j ^ 2 + 84 * j ^ 3 + 20 * j ^ 4 + 2 * j ^ 5 := by
+      positivity
+    linarith
   have hval : 0 < modularity H (labelPartition c) := by
     rw [modularity_labelPartition, Fintype.sum_bool]
     simp only [moduleTerm, totalDegree_eq_add, hext]
@@ -114,9 +115,9 @@ theorem eq_labelPartition_of_twoCliques {W : Type*} [Fintype W] [DecidableEq W] 
       exact fun x y => (h1 x).trans (h1 y).symm
     exact huv (hall u v)
 
-/-- The subnetwork induced by a pair `S` of consecutive cliques of the ring, a module found by
-optimizing modularity, has a single partition of maximal modularity, the one into the two cliques
-(`sec5:firstGeneration`). -/
+/-- The subnetwork induced by a pair `S` of consecutive cliques of the ring, with `m ≥ 3` nodes
+each, a module found by optimizing modularity, has a single partition of maximal modularity, the one
+into the two cliques (`sec5:firstGeneration`). -/
 theorem IsRingOfCliques.eq_labelPartition_of_pair {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} {n m : ℕ} {c : V → ZMod n} (h : IsRingOfCliques G m c) (hm : 3 ≤ m)
     {i : ZMod n} {S : Finset V} (hS : S = block c i ∪ block c (i + 1))

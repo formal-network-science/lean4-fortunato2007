@@ -403,9 +403,8 @@ theorem modularity_le_groups (h₁ : t * (t - 1) * (l + 1) ≤ n) (h₂ : n ≤ 
   rw [← sum_mul, ← Nat.cast_sum, sum_card_labelsIn h.surjective hP, ZMod.card]
   field_simp
 
-/-- With strict inequalities for `n`, the partitions that attain the bound of
-`modularity_le_groups` are those whose modules are groups of `t` modules of the ring joined by
-`t - 1` links. -/
+/-- With strict inequalities for `n`, if a partition attains the bound of `modularity_le_groups`,
+then its modules are groups of `t` modules of the ring joined by `t - 1` links. -/
 theorem card_labelsIn_eq (h₁ : t * (t - 1) * (l + 1) < n) (h₂ : n < t * (t + 1) * (l + 1))
     (hQ : modularity G P = 1 - t / n - 1 / (t * (l + 1))) :
     ∀ s ∈ P.parts, #(labelsIn c s) = t ∧ ringLinks (labelsIn c s) + 1 = t := by

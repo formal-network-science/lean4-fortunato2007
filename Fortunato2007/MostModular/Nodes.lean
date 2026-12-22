@@ -8,8 +8,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 
 Modularity counts links, and the number of nodes of a module enters only through the topological
 constraints: a connected module with `l` internal links has at most `l + 1` nodes, and it has
-exactly `l + 1` when it is a tree. A network made of `m` identical trees has the partition into the
-trees, with the modularity `1 - 1/m` of Eq. (6). -/
+exactly `l + 1` when it is a tree. For a network made of `m` identical trees, the partition into the
+trees has the modularity `1 - 1/m` of Eq. (6). -/
 
 @[expose] public section
 
@@ -44,8 +44,8 @@ theorem card_le_internalLinks_add_one {s : Finset V} (hs : (G.induce (s : Set V)
   rw [internalLinks_eq_linkCount_induce, linkCount]
   simpa [Nat.card_eq_fintype_card, SimpleGraph.edgeFinset_card] using h
 
-/-- With `l = L/m - 1` internal links for `m = √L`, the number at the maximum of Eq. (11), a connected
-module has at most `n = l + 1 = √L` nodes (`sec3:nodes`). -/
+/-- With `l = L/m - 1` internal links for `m = √L`, the number at the maximum of Eq. (11), a
+connected module has at most `n = l + 1 = √L` nodes (`sec3:nodes`). -/
 theorem card_le_sqrt {s : Finset V} (hs : (G.induce (s : Set V)).Connected)
     (hl : (internalLinks G s : ℝ) = linkCount G / √(linkCount G) - 1) :
     (#s : ℝ) ≤ √(linkCount G) := by

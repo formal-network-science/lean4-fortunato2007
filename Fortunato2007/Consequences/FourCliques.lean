@@ -8,8 +8,10 @@ public import Mathlib.LinearAlgebra.Matrix.Notation
 /-! # Two large cliques and two small ones
 
 The network of Fig. 3B: four cliques, two with `m` nodes and two with `p < m` nodes. The partition
-of maximal modularity merges the two small cliques when `m` is large enough with respect to `p`,
-that is, when `(p (p - 1) + 2)² ≤ 2 L`; this is the case for `m = 20` and `p = 5`. -/
+where the two small cliques are merged has maximal modularity when `p ≥ 3` and `m` is large enough
+with respect to `p`, that is, when `(p (p - 1) + 2)² ≤ 2 L`; this is the case for `m = 20` and
+`p = 5`. A clique with `p ≤ 2` nodes and two external links is not a module in the sense of Eq.
+(5). -/
 
 @[expose] public section
 
@@ -100,24 +102,26 @@ theorem surjective (h : IsFourCliques G m p c) (hm : 0 < m) (hp : 0 < p) :
 
 section Optimal
 
-/-- The size of the large cliques when the merger of the small ones is favourable. -/
-theorem ten_le (hp : 4 ≤ p) (hmp : (p * (p - 1) + 2) ^ 2 ≤ 2 * (m * (m - 1) + p * (p - 1) + 4)) :
-    10 ≤ m := by
+/-- The size of the large cliques when the merger of the small ones is favorable. -/
+theorem six_le (hp : 3 ≤ p) (hmp : (p * (p - 1) + 2) ^ 2 ≤ 2 * (m * (m - 1) + p * (p - 1) + 4)) :
+    6 ≤ m := by
   by_contra! hm
-  have h1 : m * (m - 1) ≤ 9 * 8 := Nat.mul_le_mul (by omega) (by omega)
-  have h2 : 4 * 3 ≤ p * (p - 1) := Nat.mul_le_mul hp (by omega)
+  have h1 : m * (m - 1) ≤ 5 * 4 := Nat.mul_le_mul (by omega) (by omega)
+  have h2 : 3 * 2 ≤ p * (p - 1) := Nat.mul_le_mul hp (by omega)
   generalize p * (p - 1) = u at *
   nlinarith
 
-/-- A partition of maximal modularity does not split the cliques. -/
-theorem exists_superset (h : IsFourCliques G m p c) (hp : 4 ≤ p)
+/-- When `p ≥ 3` and `(p (p - 1) + 2)² ≤ 2 L`, a partition of maximal modularity does not split the
+cliques. -/
+theorem exists_superset (h : IsFourCliques G m p c) (hp : 3 ≤ p)
     (hmp : (p * (p - 1) + 2) ^ 2 ≤ 2 * (m * (m - 1) + p * (p - 1) + 4)) (hP : IsOptimal G P)
     (i : Fin 4) : ∃ s ∈ P.parts, block c i ⊆ s := by
-  have hm := ten_le hp hmp
-  have hLm : (m * (m - 1) + 4 : ℝ) ≤ linkCount G := by
+  have hm := six_le hp hmp
+  have hLm : (m * (m - 1) + 10 : ℝ) ≤ linkCount G := by
     rw [h.linkCount_eq]
     push_cast [Nat.cast_sub (by omega : 1 ≤ m)]
-    have : (0 : ℝ) ≤ p * (p - 1 : ℕ) := by positivity
+    have : (6 : ℝ) ≤ p * (p - 1 : ℕ) := by
+      exact_mod_cast (Nat.mul_le_mul hp (by omega : 2 ≤ p - 1) : 3 * 2 ≤ p * (p - 1))
     linarith
   have hLp : ((p : ℝ) * (p - 1) + 2) ^ 2 ≤ 2 * linkCount G := by
     rw [h.linkCount_eq]
@@ -129,64 +133,58 @@ theorem exists_superset (h : IsFourCliques G m p c) (hp : 4 ≤ p)
     have h1 := totalDegree_eq_add G (block c i)
     rw [two_mul_internalLinks, h.linksBetween_eq, h.totalDegree_eq] at h1
     fin_cases i <;> simp at h1 ⊢ <;> omega
-  have hlarge : ∀ e : ℕ, e ≤ 3 → 2 * ((m : ℝ) - 1) ^ 2 * (m - 1 + e) + (e : ℝ) ^ 2 <
-      4 * linkCount G * (m - 1 - e) := by
-    intro e he
-    have he' : (e : ℝ) ≤ 3 := by exact_mod_cast he
-    have he0 : (0 : ℝ) ≤ e := Nat.cast_nonneg e
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hm
-    have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
-    push_cast at hLm ⊢
-    have h1 : (0 : ℝ) ≤ 303 + 238 * j + 40 * j ^ 2 + 2 * j ^ 3 := by positivity
-    have h2 : 4 * ((10 + j) * (10 + j - 1) + 4 : ℝ) * (10 + j - 4) ≤
-        4 * linkCount G * (10 + j - 1 - e) := by
-      apply mul_le_mul (by linarith) (by linarith) (by linarith) (by positivity)
-    have h3 : 2 * ((10 : ℝ) + j - 1) ^ 2 * (10 + j - 1 + e) ≤
-        2 * (10 + j - 1) ^ 2 * (10 + j + 2) :=
-      mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-    have h4 : (e : ℝ) ^ 2 ≤ 9 := by nlinarith
-    nlinarith
-  have hsmall : 2 * ((p : ℝ) - 1) ^ 2 * (p - 1 + (2 : ℕ)) + ((2 : ℕ) : ℝ) ^ 2 <
-      4 * linkCount G * (p - 1 - (2 : ℕ)) := by
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hp
-    have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
-    push_cast at hLp ⊢
-    have h2 : 2 * ((4 + j) * (4 + j - 1) + 2 : ℝ) ^ 2 * (4 + j - 1 - 2) ≤
-        4 * linkCount G * (4 + j - 1 - 2) := by
-      refine mul_le_mul_of_nonneg_right (by linarith) (by linarith)
-    refine lt_of_lt_of_le ?_ h2
-    have h3 : (0 : ℝ) ≤ j ^ 5 + j ^ 4 + j ^ 3 + j ^ 2 + j := by positivity
-    have h4 : 2 * ((4 + j) * (4 + j - 1) + 2 : ℝ) ^ 2 * (4 + j - 1 - 2) -
-        (2 * (4 + j - 1) ^ 2 * (4 + j - 1 + 2) + 2 ^ 2) =
-          298 + 706 * j + 524 * j ^ 2 + 180 * j ^ 3 + 30 * j ^ 4 + 2 * j ^ 5 := by ring
-    have h5 : (0 : ℝ) < 298 + 706 * j + 524 * j ^ 2 + 180 * j ^ 3 + 30 * j ^ 4 + 2 * j ^ 5 := by
-      positivity
-    linarith
   have hcl := h.clique i
   have he := hext i
   fin_cases i
-  · exact exists_superset_of_isOptimal G hcl (by simp; omega) he (hlarge 1 (by norm_num)) hP
-  · exact exists_superset_of_isOptimal G hcl (by simp; omega) he (hlarge 3 (by norm_num)) hP
-  · exact exists_superset_of_isOptimal G hcl (by simp; omega) he hsmall hP
-  · exact exists_superset_of_isOptimal G hcl (by simp; omega) he hsmall hP
+  · refine exists_superset_of_isOptimal G hcl (by simp; omega) he ?_ hP
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hm
+    have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
+    push_cast at hLm ⊢
+    have h0 : (0 : ℝ) ≤ 130 + 76 * j + 15 * j ^ 2 + j ^ 3 := by positivity
+    have h1 := mul_le_mul_of_nonneg_right hLm
+      (by linarith : (0 : ℝ) ≤ (6 + j - 1 - 1) * ((6 + j) * (6 + j - 1) + 1) + 1 * (6 + j))
+    have h2 : (0 : ℝ) < 11500 + 9310 * j + 3102 * j ^ 2 + 540 * j ^ 3 + 50 * j ^ 4 + 2 * j ^ 5 := by
+      positivity
+    linarith
+  · refine exists_superset_of_isOptimal G hcl (by simp; omega) he ?_ hP
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hm
+    have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
+    push_cast at hLm ⊢
+    have h0 : (0 : ℝ) ≤ 84 + 58 * j + 13 * j ^ 2 + j ^ 3 := by positivity
+    have h1 := mul_le_mul_of_nonneg_right hLm
+      (by linarith : (0 : ℝ) ≤ (6 + j - 1 - 3) * ((6 + j) * (6 + j - 1) + 3) + 3 * (6 + j))
+    have h2 : (0 : ℝ) < 42 + 1580 * j + 1064 * j ^ 2 + 292 * j ^ 3 + 38 * j ^ 4 + 2 * j ^ 5 := by
+      positivity
+    linarith
+  all_goals
+    refine exists_superset_of_isOptimal G hcl (by simp; omega) he ?_ hP
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hp
+    have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
+    push_cast at hLp ⊢
+    have h0 : (0 : ℝ) ≤ 6 + 10 * j + 5 * j ^ 2 + j ^ 3 := by positivity
+    have h1 := mul_le_mul_of_nonneg_right hLp
+      (by linarith : (0 : ℝ) ≤ (3 + j - 1 - 2) * ((3 + j) * (3 + j - 1) + 2) + 2 * (3 + j))
+    have h2 : (0 : ℝ) < 496 + 1750 * j + 2370 * j ^ 2 + 1732 * j ^ 3 + 756 * j ^ 4 + 200 * j ^ 5 +
+        30 * j ^ 6 + 2 * j ^ 7 := by positivity
+    linarith
 
 /-- The partition of the network of Fig. 3B where the two small cliques are merged has maximal
-modularity when `p ≥ 4` and `(p (p - 1) + 2)² ≤ 2 L`: when `m` is large enough with respect to `p`
+modularity when `p ≥ 3` and `(p (p - 1) + 2)² ≤ 2 L`: when `m` is large enough with respect to `p`
 (`sec5:fourCliques`). -/
-theorem isOptimal_merged (h : IsFourCliques G m p c) (hp : 4 ≤ p)
+theorem isOptimal_merged (h : IsFourCliques G m p c) (hp : 3 ≤ p)
     (hmp : (p * (p - 1) + 2) ^ 2 ≤ 2 * (m * (m - 1) + p * (p - 1) + 4)) :
     IsOptimal G (labelPartition fun v => if c v = 3 then 2 else c v) := by
-  have hm := ten_le hp hmp
+  have hm := six_le hp hmp
   have hsurj := h.surjective (by omega) (by omega)
   -- twice the numbers of links and the degrees, as real numbers
   set x : ℝ := ((m * (m - 1) : ℕ) : ℝ) with hx
   set y : ℝ := ((p * (p - 1) : ℕ) : ℝ) with hy
-  have hx90 : (90 : ℝ) ≤ x := by
+  have hx30 : (30 : ℝ) ≤ x := by
     rw [hx]
-    exact_mod_cast (Nat.mul_le_mul hm (by omega : 9 ≤ m - 1) : 10 * 9 ≤ m * (m - 1))
-  have hy12 : (12 : ℝ) ≤ y := by
+    exact_mod_cast (Nat.mul_le_mul hm (by omega : 5 ≤ m - 1) : 6 * 5 ≤ m * (m - 1))
+  have hy6 : (6 : ℝ) ≤ y := by
     rw [hy]
-    exact_mod_cast (Nat.mul_le_mul hp (by omega : 3 ≤ p - 1) : 4 * 3 ≤ p * (p - 1))
+    exact_mod_cast (Nat.mul_le_mul hp (by omega : 2 ≤ p - 1) : 3 * 2 ≤ p * (p - 1))
   have hxy : (y + 2) ^ 2 ≤ 2 * (x + y + 4) := by
     rw [hx, hy]
     exact_mod_cast hmp
@@ -244,15 +242,15 @@ theorem isOptimal_merged (h : IsFourCliques G m p c) (hp : 4 ≤ p)
   rw [hvalue]
   refine modularity_le_of_weights G hsurj (h.exists_superset hp hmp hP) w fun T _ => ?_
   have hd : (0 : ℝ) < 4 * (x + y + 4) ^ 2 := by positivity
-  have hxy0 : (0 : ℝ) ≤ (x - 90) * (y - 12) := mul_nonneg (by linarith) (by linarith)
+  have hxy0 : (0 : ℝ) ≤ (x - 30) * (y - 6) := mul_nonneg (by linarith) (by linarith)
   rw [hterm, hdeg, hint, hw, ← sum_div, div_le_div_iff_of_pos_right hd]
   simp only [hite]
   by_cases h0 : (0 : Fin 4) ∈ T <;> by_cases h1 : (1 : Fin 4) ∈ T <;>
     by_cases h2 : (2 : Fin 4) ∈ T <;> by_cases h3 : (3 : Fin 4) ∈ T <;>
     simp [h0, h1, h2, h3] <;> nlinarith
 
-/-- For `m = 20` and `p = 5`, the partition of maximal modularity merges the two small cliques
-(`sec5:fourCliquesExample`). -/
+/-- For `m = 20` and `p = 5`, the partition where the two small cliques are merged has maximal
+modularity (`sec5:fourCliquesExample`). -/
 theorem isOptimal_example (h : IsFourCliques G 20 5 c) :
     IsOptimal G (labelPartition fun v => if c v = 3 then 2 else c v) :=
   h.isOptimal_merged (by norm_num) (by norm_num)

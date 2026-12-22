@@ -55,22 +55,33 @@ theorem internalLinks_isNClique (hK : G.IsNClique k K) :
 end Counts
 
 /-- A partition of maximal modularity does not split a complete graph `K` with `k` nodes and `e`
-external links when `2 (k - 1)² (k - 1 + e) + e² < 4 L (k - 1 - e)`: one of its modules contains
-`K`. Otherwise, making `K` a module of its own would raise the modularity. -/
+external links when `2 (k - 1)² (k - 1 + e) + e (e - 1) < 4 L (k - 1 - e + e k / d)`, where
+`d = k (k - 1) + e` is the total degree of `K` (the hypothesis is this inequality multiplied by
+`d`): one of the modules contains `K`. Otherwise, gathering `K` in one of the modules that share it,
+chosen at random with probabilities proportional to the total degrees of their parts of `K`, would
+raise the modularity on average. -/
 theorem exists_superset_of_isOptimal {K : Finset V} {k e : ℕ} (hK : G.IsNClique k K) (hk : 1 ≤ k)
     (he : externalLinks G K = e)
-    (h : 2 * ((k : ℝ) - 1) ^ 2 * (k - 1 + e) + (e : ℝ) ^ 2 < 4 * linkCount G * (k - 1 - e))
+    (h : (2 * ((k : ℝ) - 1) ^ 2 * (k - 1 + e) + e * (e - 1)) * (k * (k - 1) + e) <
+      4 * linkCount G * ((k - 1 - e) * (k * (k - 1) + e) + e * k))
     {P : Finpartition (univ : Finset V)} (hP : IsOptimal G P) : ∃ s ∈ P.parts, K ⊆ s := by
   by_contra! hsplit
   have hk1 : (0 : ℝ) ≤ k - 1 := by
     have : (1 : ℝ) ≤ k := by exact_mod_cast hk
     linarith
+  have hk0 : (0 : ℝ) < k := by linarith
   have he0 : (0 : ℝ) ≤ e := e.cast_nonneg
-  have hL : (0 : ℝ) < linkCount G := by
-    by_contra! h0
-    have : (linkCount G : ℝ) = 0 := le_antisymm h0 (Nat.cast_nonneg _)
-    rw [this, mul_zero, zero_mul] at h
-    nlinarith [mul_nonneg (sq_nonneg ((k : ℝ) - 1)) (add_nonneg hk1 he0), sq_nonneg (e : ℝ)]
+  have hd0 : (0 : ℝ) < (k - 1) * k + e := by
+    refine lt_of_le_of_ne (by positivity) fun h0 => ?_
+    have h1 : (e : ℝ) = 0 := by nlinarith [mul_nonneg hk1 hk0.le]
+    have h2 : (k : ℝ) * (k - 1) = 0 := by linarith
+    rw [h1, h2] at h
+    simp at h
+  have hlK := internalLinks_isNClique hK
+  have hLk : ((k : ℝ) - 1) ^ 2 ≤ 2 * linkCount G := by
+    have : (internalLinks G K : ℝ) ≤ linkCount G := by
+      exact_mod_cast internalLinks_le_linkCount G K
+    nlinarith
   -- `x s` nodes of `K` are in the module `s`, and `y s` external links of `K` start there
   set x : Finset V → ℝ := fun s => #(s ∩ K) with hx
   set y : Finset V → ℝ := fun s => linksBetween G (s ∩ K) Kᶜ with hy
@@ -94,32 +105,88 @@ theorem exists_superset_of_isOptimal {K : Finset V} {k e : ℕ} (hK : G.IsNCliqu
       linksBetween_clique hK.isClique inter_subset_right, hK.card_eq]
     push_cast [Nat.cast_sub hk]
     ring
-  have hlK := internalLinks_isNClique hK
   have hdK : (totalDegree G K : ℝ) = (k - 1) * k + e := by
     have := hd K
     simp only [hx, hy, inter_self, hK.card_eq] at this
     rw [this, ← he, externalLinks]
-  -- the effect on each module of taking `K` out
-  have hs : ∀ s, moduleTerm G s ≤ moduleTerm G (s \ K) + moduleTerm G (s ∩ K) + y s / linkCount G
-      := fun s => by
+  have hL : (0 : ℝ) < linkCount G := by
+    have h1 := totalDegree_le G K
+    have h2 : (totalDegree G K : ℝ) ≤ 2 * linkCount G := by exact_mod_cast h1
+    linarith
+  -- the links between the two parts of a module
+  set z : Finset V → ℝ := fun s => linksBetween G (s \ K) (s ∩ K) with hz
+  have hzy : ∀ s, z s ≤ y s := fun s => by
+    have : linksBetween G (s ∩ K) (s \ K) ≤ linksBetween G (s ∩ K) Kᶜ :=
+      linksBetween_mono G subset_rfl fun v hv => mem_compl.2 (mem_sdiff.1 hv).2
+    simp only [hz, hy]
+    rw [linksBetween_comm]
+    exact_mod_cast this
+  set D : Finset V → ℝ := fun s => totalDegree G (s \ K) with hD
+  set d : Finset V → ℝ := fun s => totalDegree G (s ∩ K) with hd'
+  have hdsum : ∑ s ∈ P.parts, d s = totalDegree G K := by
+    simp only [hd', totalDegree_eq]
+    rw [← Nat.cast_sum, ← linksBetween_sum_left G _ _ hdisj, hunion]
+  -- `C` is the difference of the terms before and after `K` is taken out of all the modules
+  set C : ℝ := ∑ s ∈ P.parts, (moduleTerm G (s ∩ K) + z s / linkCount G -
+    D s * d s / (2 * linkCount G ^ 2)) with hC
+  have hQ : modularity G P = ∑ s ∈ P.parts, moduleTerm G (s \ K) + C := by
+    rw [hC, ← sum_add_distrib, modularity]
+    refine sum_congr rfl fun s _ => ?_
     have h1 := moduleTerm_union G (disjoint_sdiff_inter s K)
     rw [sdiff_union_inter] at h1
-    have h2 : (linksBetween G (s \ K) (s ∩ K) : ℝ) ≤ y s := by
-      have : linksBetween G (s ∩ K) (s \ K) ≤ linksBetween G (s ∩ K) Kᶜ :=
-        linksBetween_mono G subset_rfl fun v hv => mem_compl.2 (mem_sdiff.1 hv).2
-      rw [linksBetween_comm]
-      simp only [hy]
-      exact_mod_cast this
-    have h3 := div_le_div_of_nonneg_right h2 hL.le
-    have h4 : (0 : ℝ) ≤ totalDegree G (s \ K) * totalDegree G (s ∩ K) / (2 * linkCount G ^ 2) := by
-      positivity
+    simp only [hz, hD, hd']
     linarith
-  have key := hP (extract P K)
-  rw [modularity_extract] at key
-  have hsum := sum_le_sum fun s (_ : s ∈ P.parts) => hs s
-  rw [sum_add_distrib, sum_add_distrib, ← sum_div, sum_y] at hsum
-  have hK' : moduleTerm G K ≤ ∑ s ∈ P.parts, moduleTerm G (s ∩ K) + e / linkCount G := by
-    have : modularity G P = ∑ s ∈ P.parts, moduleTerm G s := rfl
+  -- gathering `K` in the module `s`
+  have hgather : ∀ s ∈ P.parts,
+      moduleTerm G K + z s / linkCount G - D s * totalDegree G K / (2 * linkCount G ^ 2) ≤ C := by
+    intro s hs
+    have h1 := hP (extract P (s ∪ K))
+    have h2 : ∑ t ∈ P.parts, moduleTerm G (t \ (s ∪ K)) =
+        ∑ t ∈ P.parts, moduleTerm G (t \ K) - moduleTerm G (s \ K) := by
+      rw [← add_sum_erase _ _ hs, ← add_sum_erase _ (fun t => moduleTerm G (t \ K)) hs,
+        sdiff_eq_empty_iff_subset.2 subset_union_left, moduleTerm_empty, zero_add,
+        add_sub_cancel_left]
+      refine sum_congr rfl fun t ht => ?_
+      rw [mem_erase] at ht
+      have h5 : t \ s = t := sdiff_eq_self_of_disjoint (P.disjoint ht.2 hs ht.1)
+      rw [← _root_.sdiff_sdiff_left, h5]
+    have h3 := moduleTerm_union G (sdiff_disjoint : Disjoint (s \ K) K)
+    rw [sdiff_union_self_eq_union] at h3
+    have h4 : z s / linkCount G ≤ linksBetween G (s \ K) K / linkCount G := by
+      refine div_le_div_of_nonneg_right ?_ hL.le
+      simp only [hz]
+      exact_mod_cast linksBetween_mono G subset_rfl inter_subset_right
+    rw [modularity_extract, h2, hQ] at h1
+    simp only [hD]
+    linarith
+  -- the average over the modules, with the weights `d s`
+  have hK' : totalDegree G K * moduleTerm G K ≤ totalDegree G K *
+      ∑ s ∈ P.parts, moduleTerm G (s ∩ K) +
+        (totalDegree G K * e - ∑ s ∈ P.parts, d s * y s) / linkCount G := by
+    have h1 := sum_le_sum fun s hs =>
+      mul_le_mul_of_nonneg_left (hgather s hs) (Nat.cast_nonneg _ : (0 : ℝ) ≤ d s)
+    rw [← sum_mul, hdsum] at h1
+    have h2 : ∑ s ∈ P.parts, d s * (moduleTerm G K + z s / linkCount G -
+        D s * totalDegree G K / (2 * linkCount G ^ 2)) = totalDegree G K * moduleTerm G K +
+          (∑ s ∈ P.parts, d s * z s) / linkCount G -
+            totalDegree G K * ∑ s ∈ P.parts, D s * d s / (2 * linkCount G ^ 2) := by
+      rw [← hdsum, sum_div, sum_mul, mul_sum, ← sum_add_distrib, ← sum_sub_distrib]
+      exact sum_congr rfl fun s _ => by ring
+    have h3 : C = ∑ s ∈ P.parts, moduleTerm G (s ∩ K) + (∑ s ∈ P.parts, z s) / linkCount G -
+        ∑ s ∈ P.parts, D s * d s / (2 * linkCount G ^ 2) := by
+      rw [hC, sum_div, ← sum_add_distrib, ← sum_sub_distrib]
+    have h4 : totalDegree G K * ∑ s ∈ P.parts, z s - ∑ s ∈ P.parts, d s * z s ≤
+        totalDegree G K * e - ∑ s ∈ P.parts, d s * y s := by
+      rw [← sum_y, mul_sum, mul_sum, ← sum_sub_distrib, ← sum_sub_distrib]
+      refine sum_le_sum fun s hs => ?_
+      have h5 : d s ≤ totalDegree G K := by
+        rw [← hdsum]
+        exact single_le_sum (f := d) (fun _ _ => Nat.cast_nonneg _) hs
+      have := mul_le_mul_of_nonneg_left (hzy s) (sub_nonneg.2 h5)
+      linarith
+    have h5 := div_le_div_of_nonneg_right h4 hL.le
+    rw [h2, h3, mul_sub, mul_add] at h1
+    rw [sub_div, mul_div_assoc] at h5
     linarith
   -- the sum over the pieces of `K`
   have hpieces : ∑ s ∈ P.parts, moduleTerm G (s ∩ K) =
@@ -129,7 +196,13 @@ theorem exists_superset_of_isOptimal {K : Finset V} {k e : ℕ} (hK : G.IsNCliqu
     congr 3
     rw [← sum_x, ← sum_sub_distrib]
     exact sum_congr rfl fun s _ => by ring
-  rw [hpieces, moduleTerm, hlK, hdK] at hK'
+  have hdy : ∑ s ∈ P.parts, d s * y s =
+      (k - 1) * ∑ s ∈ P.parts, x s * y s + ∑ s ∈ P.parts, y s ^ 2 := by
+    rw [mul_sum, ← sum_add_distrib]
+    refine sum_congr rfl fun s _ => ?_
+    simp only [hd', hd]
+    ring
+  rw [hpieces, hdy, moduleTerm, hlK, hdK] at hK'
   -- at least two modules meet `K`
   have hx0 : ∀ s, 0 ≤ x s := fun s => Nat.cast_nonneg _
   have hx1 : ∀ s ∈ P.parts, x s ≠ 0 → k - 1 ≤ x s * (k - x s) := fun s hs hs0 => by
@@ -185,7 +258,11 @@ theorem exists_superset_of_isOptimal {K : Finset V} {k e : ℕ} (hK : G.IsNCliqu
         exact_mod_cast Nat.one_le_iff_ne_zero.2 h0
       have h2 : (0 : ℝ) ≤ y s := Nat.cast_nonneg _
       nlinarith
-  have hyy : 0 ≤ ∑ s ∈ P.parts, y s ^ 2 := sum_nonneg fun s _ => sq_nonneg _
+  have hyy : (e : ℝ) ≤ ∑ s ∈ P.parts, y s ^ 2 := by
+    rw [← sum_y]
+    refine sum_le_sum fun s _ => ?_
+    simp only [hy]
+    exact_mod_cast Nat.le_self_pow two_ne_zero _
   have hsq : ∑ s ∈ P.parts, ((k - 1) * x s + y s) ^ 2 = (k - 1) ^ 2 * ∑ s ∈ P.parts, x s ^ 2 +
       2 * (k - 1) * ∑ s ∈ P.parts, x s * y s + ∑ s ∈ P.parts, y s ^ 2 := by
     rw [mul_sum, mul_sum, ← sum_add_distrib, ← sum_add_distrib]
@@ -196,28 +273,28 @@ theorem exists_superset_of_isOptimal {K : Finset V} {k e : ℕ} (hK : G.IsNCliqu
   generalize ∑ s ∈ P.parts, y s ^ 2 = Z at *
   generalize (linkCount G : ℝ) = L at *
   -- compare after multiplication by `4 L²`
-  have hK2 : 2 * L * (k * (k - 1)) - ((k - 1) * k + e) ^ 2 ≤
-      2 * L * (X - k) - ((k - 1) ^ 2 * X + 2 * (k - 1) * Y + Z) + 4 * L * e := by
+  have hK2 : ((k - 1) * k + e) * (2 * L * (k * (k - 1)) - ((k - 1) * k + e) ^ 2) ≤
+      ((k - 1) * k + e) * (2 * L * (X - k) - ((k - 1) ^ 2 * X + 2 * (k - 1) * Y + Z)) +
+        4 * L * (((k - 1) * k + e) * e - ((k - 1) * Y + Z)) := by
     have h4 : 0 < 4 * L ^ 2 := by positivity
-    have e1 : (k * (k - 1) / 2 / L - (((k - 1) * k + e) / (2 * L)) ^ 2) * (4 * L ^ 2) =
-        2 * L * (k * (k - 1)) - ((k - 1) * k + e) ^ 2 := by
+    have e1 : ((k - 1) * k + e) * (k * (k - 1) / 2 / L - (((k - 1) * k + e) / (2 * L)) ^ 2) *
+        (4 * L ^ 2) =
+        ((k - 1) * k + e) * (2 * L * (k * (k - 1)) - ((k - 1) * k + e) ^ 2) := by
       field_simp
       ring
-    have e2 : ((X - k) / 2 / L - ((k - 1) ^ 2 * X + 2 * (k - 1) * Y + Z) / (2 * L) ^ 2 + e / L) *
-        (4 * L ^ 2) =
-        2 * L * (X - k) - ((k - 1) ^ 2 * X + 2 * (k - 1) * Y + Z) + 4 * L * e := by
+    have e2 : (((k - 1) * k + e) *
+        ((X - k) / 2 / L - ((k - 1) ^ 2 * X + 2 * (k - 1) * Y + Z) / (2 * L) ^ 2) +
+          (((k - 1) * k + e) * e - ((k - 1) * Y + Z)) / L) * (4 * L ^ 2) =
+        ((k - 1) * k + e) * (2 * L * (X - k) - ((k - 1) ^ 2 * X + 2 * (k - 1) * Y + Z)) +
+          4 * L * (((k - 1) * k + e) * e - ((k - 1) * Y + Z)) := by
       field_simp
       ring
     rw [← e1, ← e2]
     exact mul_le_mul_of_nonneg_right hK' h4.le
-  have hYe : 0 ≤ (k - 1) * (Y - e) := mul_nonneg hk1 (by linarith)
-  have hke : (0 : ℝ) < k - 1 - e := by
-    by_contra! h0
-    nlinarith [mul_nonneg (sq_nonneg ((k : ℝ) - 1)) (add_nonneg hk1 he0), sq_nonneg (e : ℝ)]
-  have hLk : ((k : ℝ) - 1) ^ 2 < 2 * L := by
-    by_contra! h0
-    nlinarith [mul_nonneg (sq_nonneg ((k : ℝ) - 1)) he0, sq_nonneg (e : ℝ)]
-  have hfin := mul_nonneg (sub_nonneg.2 hLk.le) (sub_nonneg.2 hX)
-  nlinarith
+  have h1 := mul_nonneg hd0.le (mul_nonneg (sub_nonneg.2 hLk) (sub_nonneg.2 hX))
+  have h2 := mul_nonneg hd0.le (add_nonneg (mul_nonneg (mul_nonneg zero_le_two hk1)
+    (sub_nonneg.2 hxy)) (sub_nonneg.2 hyy))
+  have h3 := mul_nonneg hL.le (add_nonneg (mul_nonneg hk1 (sub_nonneg.2 hxy)) (sub_nonneg.2 hyy))
+  linarith
 
 end Fortunato2007

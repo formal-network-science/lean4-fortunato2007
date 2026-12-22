@@ -8,12 +8,16 @@ public import Mathlib.Analysis.Real.Sqrt
 
 /-! # Modules that are merged whatever their external links are
 
-Two modules that have at most twice as many external links as internal ones, and are joined by at
-least one link, are merged when `l₁ l₂ ≤ L/8`: for modules of the same size, when `l ≤ √(L/8) =
-l_R^min / 2`. The number of links between a module and the rest of the network matters between this
-value and `l_R^min`: `twoTriangles` is a network with two modules smaller than `l_R^min`, joined by
-a link, that are better kept apart. In the same way, a connected module `S` with at most `√(L/2)`
-internal links is at least as good as any partition of it into such modules. -/
+The paper says that any two interconnected modules are merged when each has at most
+`l_R^min = √(L/2)` internal links, the threshold of Eq. (17), which holds for modules with single
+links. For modules with any numbers of external links that Eq. (5) allows, this fails:
+`twoTriangles` is a network with two modules smaller than `l_R^min`, joined by a link, that are
+better kept apart. What holds is that merging two modules, joined by at least one link and each with
+at most twice as many external links as internal ones, does not lower the modularity when
+`l₁ l₂ ≤ L/8`: for modules of the same size, when `l ≤ √(L/8) = l_R^min / 2`. In the same way, a
+connected module `S` with at most `√(L/2)` internal links is at least as good as any partition of it
+into such modules. The external links of a module here include those that join it to the other
+module. -/
 
 @[expose] public section
 
@@ -24,8 +28,8 @@ namespace Fortunato2007
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
   {A B : Finpartition (univ : Finset V)} {M₁ M₂ : Finset V}
 
-/-- Two interconnected modules with `l_i^out ≤ 2 l_i` are merged when `l₁ l₂ ≤ L/8`
-(`sec5:interconnected`). -/
+/-- Merging two interconnected modules with `l_i^out ≤ 2 l_i` does not lower the modularity when
+`l₁ l₂ ≤ L/8` (`sec5:interconnected`). -/
 theorem modularity_le_of_weak (h : IsMerge A B M₁ M₂) (hint : 0 < linksBetween G M₁ M₂)
     (h₁ : externalLinks G M₁ ≤ 2 * internalLinks G M₁)
     (h₂ : externalLinks G M₂ ≤ 2 * internalLinks G M₂)
@@ -49,8 +53,9 @@ theorem modularity_le_of_weak (h : IsMerge A B M₁ M₂) (hint : 0 < linksBetwe
   nlinarith [mul_le_mul_of_nonneg_right hd hL.le, mul_le_mul_of_nonneg_right hi (sq_nonneg
     (linkCount G : ℝ))]
 
-/-- Two interconnected modules with `l_i^out ≤ 2 l_i` and at most `√(L/8)` internal links each are
-merged (`sec5:interconnected`). -/
+/-- Merging two interconnected modules with `l_i^out ≤ 2 l_i` and at most `√(L/8)` internal links
+each does not lower the modularity (`sec5:interconnected`). The paper has the threshold `l_R^min =
+√(L/2)` of Eq. (17), for which this is false (`twoTriangles_modularity`). -/
 theorem modularity_le_of_le_sqrt (h : IsMerge A B M₁ M₂) (hint : 0 < linksBetween G M₁ M₂)
     (h₁ : externalLinks G M₁ ≤ 2 * internalLinks G M₁)
     (h₂ : externalLinks G M₂ ≤ 2 * internalLinks G M₂)
@@ -203,7 +208,8 @@ theorem sum_internalLinks_add_card_le {S : Finset V} (hS : (G.induce (S : Set V)
 
 /-- A connected module `S` with at most `√(L/2)` internal links is at least as good as any partition
 of it into modules `M` with `l_M^out ≤ 2 l_M` (`sec5:arbitraryPartition`): if `A` is obtained from
-`B` by splitting `S` in this way, then `Q_A ≤ Q_B`. -/
+`B` by splitting `S` in this way, then `Q_A ≤ Q_B`. The paper has the bound `√(2L)` of Eq. (21), for
+which this is false (`twoTriangles_modularity`). -/
 theorem modularity_le_of_split {S : Finset V} (hSB : S ∈ B.parts) (F : Finpartition S)
     (hA : A.parts = B.parts.erase S ∪ F.parts) (hS : (G.induce (S : Set V)).Connected)
     (hweak : ∀ M ∈ F.parts, externalLinks G M ≤ 2 * internalLinks G M)

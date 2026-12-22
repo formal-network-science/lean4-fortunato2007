@@ -62,8 +62,8 @@ def IsModule (s : Finset V) : Prop :=
 variable {G} in
 theorem isModule_iff {s : Finset V} : IsModule G s ↔ 0 < moduleTerm G s := Iff.rfl
 
-/-- The number of nodes does not affect the modularity (`sec2:nodes`): two networks with the same
-number of links, with partitions whose modules correspond one to one with the same numbers of
+/-- The number of nodes does not affect the modularity (`sec3:nodesFree`): two networks with the
+same number of links, with partitions whose modules correspond one to one with the same numbers of
 internal links and the same total degrees, have the same modularity. -/
 theorem modularity_congr {W : Type*} [Fintype W] [DecidableEq W] (H : SimpleGraph W)
     (P : Finpartition (univ : Finset V)) (R : Finpartition (univ : Finset W))
@@ -155,11 +155,16 @@ theorem isModule_iff_of_externalLinks_eq_zero (hs : 0 < internalLinks G s)
     rw [this, Nat.cast_lt]
   exact ⟨h, h.trans internalLinks_lt_linkCount_iff⟩
 
-/-- For `a > 0`, Eq. (4) sets an upper limit to the number of internal links of a module, smaller
-than `L` (`sec2:upperLimit`). -/
-theorem upperLimit_lt {L : ℝ} (hL : 0 < L) (ha : 0 < a) : 4 * L / (a + 2) ^ 2 < L := by
+/-- For `a > 0`, Eq. (4) sets an upper limit, smaller than `L`, to the number of internal links that
+`s` can have as a module (`sec2:upperLimit`). -/
+theorem IsModule.lt_upperLimit (h : IsModule G s) (hs : 0 < internalLinks G s)
+    (ha : (externalLinks G s : ℝ) = a * internalLinks G s) (ha0 : 0 < a) :
+    (internalLinks G s : ℝ) < 4 * linkCount G / (a + 2) ^ 2 ∧
+      4 * linkCount G / (a + 2) ^ 2 < (linkCount G : ℝ) := by
+  have hL : (0 : ℝ) < linkCount G := by exact_mod_cast linkCount_pos_of_internalLinks_pos hs
+  refine ⟨(equation4 hs ha ha0.le).1 h, ?_⟩
   rw [div_lt_iff₀ (by positivity)]
-  nlinarith [mul_pos hL ha, mul_pos hL (mul_pos ha ha)]
+  nlinarith [mul_pos hL ha0, mul_pos hL (mul_pos ha0 ha0)]
 
 /-- For `0 ≤ a < 2` the right-hand side of Eq. (4) is in the interval `[L/4, L]`
 (`sec2:interval`). -/

@@ -28,15 +28,17 @@ The theorems, in the order of the paper:
 - which subgraphs have a positive term in the modularity, Eq. (4);
 - the least upper bound `1` of the modularity, and the maximum `1 - 1/m` for `m` disjoint cliques,
   Eq. (6);
-- the maximum `1 - 2/√L` over the ring-like configurations of Fig. 1, Eqs. (9) and (11). It is an
-  upper bound for connected networks without bridges, and connected networks in general have the
-  upper bound `(1 - 1/√L)²`;
+- the bound `1 - 2/√L` for the ring-like configurations of Fig. 1, Eqs. (9) and (11), attained when
+  `L` is a square. It is also an upper bound for connected networks without bridges, and connected
+  networks in general have the upper bound `(1 - 1/√L)²`;
 - the change of the modularity when two modules are merged, Eqs. (14) and (15), and the numbers of
-  internal links at which it is positive, Eqs. (16), (17) and (21). The exact thresholds of Eqs.
-  (17) and (21) are smaller by `1` than the printed ones, and the threshold for two modules with any
-  numbers of external links allowed by Eq. (5) is `√(L/8)`;
-- the ring of cliques of Fig. 3A, Eqs. (18) to (20), whose partition of maximal modularity merges
-  the cliques into pairs, and the four cliques of Fig. 3B, where it merges the two small ones. -/
+  internal links at which it is not negative, Eqs. (16), (17) and (21). For two modules with single
+  links, the case of Eq. (17), the exact thresholds of Eqs. (17) and (21) are smaller by `1` than
+  the printed ones. Eq. (21) holds as printed for a connected component. For two modules with any
+  numbers of external links allowed by Eq. (5), the threshold is `√(L/8)`;
+- the ring of cliques of Fig. 3A, Eqs. (18) to (20), where the cliques are merged into pairs in the
+  partitions of maximal modularity when their number is even and in a certain range, and the four
+  cliques of Fig. 3B, where merging the two small ones gives the maximal modularity. -/
 
 @[expose] public section
 
@@ -168,7 +170,7 @@ theorem equation6 {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι] {c : 
 
 /-- **Eq. (9)**: the modularity of a ring-like configuration of `n` modules with `L` links is at
 most `Q_M(n, L) = 1 - n/L - 1/n`, with equality if and only if every module has `L/n - 1` links. -/
-theorem equation9 {n : ℕ} [NeZero n] {c : V → ZMod n} (h : IsRing G c) :
+theorem equation9 {n : ℕ} {c : V → ZMod n} (h : IsRing G c) :
     modularity G (labelPartition c) ≤ 1 - n / linkCount G - 1 / n ∧
       (modularity G (labelPartition c) = 1 - n / linkCount G - 1 / n ↔
         ∀ i, (internalLinks G (block c i) : ℝ) = linkCount G / n - 1) := by
@@ -180,8 +182,8 @@ theorem equation11 {m L : ℝ} (hm : 0 < m) (hL : 0 < L) :
     1 - m / L - 1 / m ≤ 1 - 2 / √L ∧ (1 - m / L - 1 / m = 1 - 2 / √L ↔ m = √L) := by
   sorry
 
-/-- For every `k ≥ 3` a connected network with `L = k²` links has a partition into `√L` modules with
-modularity `Q_M(L) = 1 - 2/√L`. -/
+/-- For every `k ≥ 3` there is a connected network with `L = k²` links and a partition of it into
+`√L` modules, with `√L - 1` internal links each, that has the modularity `Q_M(L) = 1 - 2/√L`. -/
 theorem exists_modularity_eq {k : ℕ} (hk : 3 ≤ k) :
     ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (G : SimpleGraph V)
       (P : Finpartition (univ : Finset V)), G.Connected ∧ linkCount G = k ^ 2 ∧ #P.parts = k ∧
@@ -216,8 +218,8 @@ theorem equation14 {a₁ a₂ b₁ b₂ : ℝ} (h : IsMerge A B M₁ M₂)
           (2 * linkCount G ^ 2) := by
   sorry
 
-/-- **Eq. (15)**: the partition where `M₁` and `M₂` are separate has the larger modularity if and
-only if `l₂ > 2 L a₁ / [(a₁ + b₁ + 2)(a₂ + b₂ + 2)]`. -/
+/-- **Eq. (15)**: for `l₁ > 0`, the partition where `M₁` and `M₂` are separate has the larger
+modularity if and only if `l₂ > 2 L a₁ / [(a₁ + b₁ + 2)(a₂ + b₂ + 2)]`. -/
 theorem equation15 {a₁ a₂ b₁ b₂ : ℝ} (h : IsMerge A B M₁ M₂)
     (hr : LinkRatios G M₁ M₂ a₁ a₂ b₁ b₂) (ha₁ : 0 ≤ a₁) (ha₂ : 0 ≤ a₂) (hb₁ : 0 ≤ b₁)
     (hb₂ : 0 ≤ b₂) (hl₁ : 0 < internalLinks G M₁) :
@@ -231,8 +233,8 @@ theorem equation16 (h : IsMerge A B M₁ M₂) (hl : internalLinks G M₁ = inte
     (hQ : modularity G A < modularity G B) : (internalLinks G M₁ : ℝ) < linkCount G / 4 := by
   sorry
 
-/-- The value `L/4` of Eq. (16) is reached for `a₁ = a₂ = 2`, `b₁ = b₂ = 0`: then the merger raises
-the modularity if and only if `l < L/4`. -/
+/-- The value `L/4` of Eq. (16) is reached for `a₁ = a₂ = 2`, `b₁ = b₂ = 0`: then, for `l > 0`, the
+merger raises the modularity if and only if `l < L/4`. -/
 theorem equation16_iff (h : IsMerge A B M₁ M₂) (hr : LinkRatios G M₁ M₂ 2 2 0 0)
     (hl₁ : 0 < internalLinks G M₁) :
     modularity G A < modularity G B ↔ (internalLinks G M₁ : ℝ) < linkCount G / 4 := by
@@ -249,7 +251,8 @@ theorem equation17 (h : IsMerge A B M₁ M₂) (hint : linksBetween G M₁ M₂ 
   sorry
 
 /-- **Eq. (21)**: in the case of Eq. (17), with the number `l_S = 2 l + 1` of internal links of the
-merged module, the condition is `l_S ≤ √(2L) - 1`. The paper prints `l_S < √(2L)`. -/
+merged module, the condition is `l_S ≤ √(2L) - 1`. The paper gives `l_S < √(2L)`, as a condition
+under which a module `S` may be a combination of smaller ones. -/
 theorem equation21 (h : IsMerge A B M₁ M₂) (hint : linksBetween G M₁ M₂ = 1)
     (hout₁ : linksBetween G M₁ (M₁ ∪ M₂)ᶜ = 1) (hout₂ : linksBetween G M₂ (M₁ ∪ M₂)ᶜ = 1)
     (hl : internalLinks G M₁ = internalLinks G M₂) :
@@ -257,14 +260,23 @@ theorem equation21 (h : IsMerge A B M₁ M₂) (hint : linksBetween G M₁ M₂ 
       (internalLinks G (M₁ ∪ M₂) : ℝ) ≤ √(2 * linkCount G) - 1 := by
   sorry
 
-/-- Two interconnected modules `M` with `l_M^out ≤ 2 l_M` and at most `√(L/8)` internal links each
-are merged. The paper prints `√(L/2)`. -/
+/-- Merging two interconnected modules `M` with `l_M^out ≤ 2 l_M` and at most `√(L/8)` internal
+links each does not lower the modularity. Here `l_M^out` counts all the links from `M` to other
+nodes, those between the two modules included. The paper has `√(L/2)` in place of `√(L/8)`. -/
 theorem modularity_le_of_le_sqrt (h : IsMerge A B M₁ M₂) (hint : 0 < linksBetween G M₁ M₂)
     (h₁ : externalLinks G M₁ ≤ 2 * internalLinks G M₁)
     (h₂ : externalLinks G M₂ ≤ 2 * internalLinks G M₂)
     (hl₁ : (internalLinks G M₁ : ℝ) ≤ √(linkCount G / 8))
     (hl₂ : (internalLinks G M₂ : ℝ) ≤ √(linkCount G / 8)) :
     modularity G A ≤ modularity G B := by
+  sorry
+
+/-- **Eq. (21)** for a connected component `S`, a set of nodes that induces a connected subnetwork
+and has no external links: if `l_S < √(2L)`, then every partition of maximal modularity has `S`
+inside one module, whatever the structure of `S`. -/
+theorem equation21_component {P : Finpartition (univ : Finset V)} (hP : IsOptimal G P)
+    {S : Finset V} (hS : (G.induce (S : Set V)).Connected) (hout : ∀ u ∈ S, ∀ v ∉ S, ¬ G.Adj u v)
+    (hl : (internalLinks G S : ℝ) < √(2 * linkCount G)) : ∃ s ∈ P.parts, S ⊆ s := by
   sorry
 
 end Merging
@@ -307,11 +319,11 @@ theorem not_isOptimal (h : IsRingOfCliques G m c) (hm : 3 ≤ m) (hn : m * (m - 
         ¬ IsOptimal G (labelPartition c) := by
   sorry
 
-/-- For an even number `n` of cliques with `m (m - 1) + 2 < n < 3 (m (m - 1) + 2)` and `m ≥ 4`, the
+/-- For an even number `n` of cliques with `m (m - 1) + 2 < n < 3 (m (m - 1) + 2)` and `m ≥ 3`, the
 partition into pairs of consecutive cliques has maximal modularity, and the modules of every
 partition of maximal modularity are pairs of consecutive cliques. For `m = 5` this holds for `n =
 30`, the example of the paper. -/
-theorem isOptimal_pairs (h : IsRingOfCliques G m c) (hm : 4 ≤ m) (hn : Even n)
+theorem isOptimal_pairs (h : IsRingOfCliques G m c) (hm : 3 ≤ m) (hn : Even n)
     (h₁ : m * (m - 1) + 2 < n) (h₂ : n < 3 * (m * (m - 1) + 2)) :
     IsOptimal G (labelPartition fun v => (c v).val / 2) ∧
       ∀ P, IsOptimal G P → ∀ s ∈ P.parts, ∃ i, s = block c i ∪ block c (i + 1) := by
@@ -335,10 +347,10 @@ theorem exists_isFourCliques (hm : 1 ≤ m) (hp : 1 ≤ p) :
       IsFourCliques G m p c := by
   sorry
 
-/-- In the network of Fig. 3B with `p ≥ 4`, when `m` is large enough with respect to `p`,
+/-- In the network of Fig. 3B with `p ≥ 3`, when `m` is large enough with respect to `p`,
 `(p (p - 1) + 2)² ≤ 2 L`, as for the paper's `m = 20` and `p = 5`, the partition that merges the two
 small cliques has maximal modularity. -/
-theorem isOptimal_merged {c : V → Fin 4} (h : IsFourCliques G m p c) (hp : 4 ≤ p)
+theorem isOptimal_merged {c : V → Fin 4} (h : IsFourCliques G m p c) (hp : 3 ≤ p)
     (hmp : (p * (p - 1) + 2) ^ 2 ≤ 2 * (m * (m - 1) + p * (p - 1) + 4)) :
     IsOptimal G (labelPartition fun v => if c v = 3 then 2 else c v) := by
   sorry

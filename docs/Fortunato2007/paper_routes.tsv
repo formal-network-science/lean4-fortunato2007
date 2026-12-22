@@ -18,7 +18,7 @@ sec2:degree	claim	1
 eq2bis	equation	1	eq2,sec2:degree
 eq2ter	equation	1	eq2bis
 sec2:disconnected	claim	1	eq2ter
-sec2:upperLimit	claim	0	
+sec2:upperLimit	claim	1	eq2ter
 sec2:weak	claim	1	
 sec2:interval	claim	0	
 eq2quater	equation	1	eq2ter,sec2:interval,sec2:weak
@@ -33,7 +33,7 @@ sec2:upperLimitOne	claim	1	sec3:limit
 eq3	equation	1	
 sec3:maximalValue	claim	0	
 sec3:cliquesLimit	claim	1	eq3
-sec2:nodes	claim	1	
+sec3:nodesFree	claim	1	
 sec3:forest	claim	1	eq3
 sec3:interLinks	claim	0	
 eq4	equation	1	
@@ -42,7 +42,7 @@ eq6	equation	1	eq4,eq5
 sec3:attained	claim	0	
 eq7	equation	1	eq6
 sec3:zero	claim	1	eq7
-sec3:absoluteMax	claim	0	
+sec3:absoluteMax	claim	1	eq7,sec3:zero
 sec3:lattice	claim	0	
 sec3:integer	claim	0	
 eq8	equation	1	eq6,sec3:zero
@@ -52,6 +52,7 @@ sec3:nodes	claim	1	sec3:links
 sec3:lessModular	claim	1	sec3:absoluteMax,eq8
 # What holds in place of the claim that Eq. (11) is the maximum for every connected network.
 sec3:anyNetwork	correction	0	
+sec3:manyModules	correction	0	
 sec3:connected	correction	0	
 sec3:connectedMax	correction	0	
 sec3:path	correction	0	
@@ -66,6 +67,7 @@ eq12	equation	1	eq11
 sec4:noLinks	claim	1	eq12
 sec4:deltaPos	claim	1	eq11,eq12
 sec4:smallModules	claim	1	sec4:deltaPos
+sec4:lessThanTwo	claim	1	
 sec4:coefficient	claim	0	
 sec4:firstCase	claim	0	
 eq14	equation	1	sec4:deltaPos,sec4:coefficient
@@ -95,9 +97,12 @@ sec5:fourCliquesExample	claim	0
 # if the number of links inside each of them does not exceed l_R^min".
 sec5:interconnected	claim	1	eq15
 eq19	equation	1	eq15
+# Eq. (21) as printed, for a module without external links.
+sec5:component	correction	0	
+sec5:largest	claim	0	
 sec5:arbitraryPartition	claim	0	
 sec5:supermodule	claim	0	
 sec5:wholeNetwork	claim	1	eq14
-# Section 6, Conclusions: a summary of the earlier sections, asserted.
+# Section 6, Conclusions: what it asserts about modularity.
 sec6:inconsistent	claim	0	
 sec6:terms	claim	0	

@@ -15,7 +15,8 @@ the degree sequence coincides with that of the network. A link has two ends, so 
 links has `2L` ends of links, `d_s` of which are in the module `s`.
 
 * If the two ends of each link are drawn independently among the `2L` ends, the expected fraction
-  of links with both ends in `s` is `(d_s / 2L)²`. Each node then has its degree as expected degree.
+  of links with both ends in `s` is `(d_s / 2L)²`. Each node then has its degree as expected degree:
+  in the words of the paper's Conclusions, the random graph has "the same expected degree sequence".
 * If the `2L` ends are paired uniformly at random, each node keeps its degree, and the expected
   fraction is `d_s (d_s - 1) / (2L (2L - 1))`. It is smaller than `(d_s / 2L)²` by at most
   `1 / (4 (2L - 1))`. -/
