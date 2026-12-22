@@ -119,8 +119,8 @@ theorem modularity_le_one_sub_inv (hL : 0 < linkCount G) :
     linarith
 
 /-- The upper limit for the value of modularity is `1`: no partition of a network attains it
-(`sec2:upperLimitOne`). The paper takes `1` from the limit of Eq. (11), which does not bound the
-modularity of every network; the bound `1 - 1/L` does. -/
+(`sec2:upperLimitOne`). Departure from the paper: the paper takes `1` from the limit of Eq. (11),
+which does not bound the modularity of every network; the bound `1 - 1/L` does. -/
 theorem modularity_lt_one : modularity G P < 1 := by
   rcases (linkCount G).eq_zero_or_pos with h | h
   · rw [modularity_of_linkCount_eq_zero h]

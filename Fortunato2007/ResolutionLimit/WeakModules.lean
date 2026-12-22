@@ -29,7 +29,9 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
   {A B : Finpartition (univ : Finset V)} {M₁ M₂ : Finset V}
 
 /-- Merging two interconnected modules with `l_i^out ≤ 2 l_i` does not lower the modularity when
-`l₁ l₂ ≤ L/8` (`sec5:interconnected`). -/
+`l₁ l₂ ≤ L/8` (`sec5:interconnected`). Departure from the paper: the paper extends Eq. (17), which is
+about modules with single links, to all interconnected modules, where its threshold is wrong
+(`twoTriangles_modularity`); the proof bounds their total degrees by `4 l_i` instead. -/
 theorem modularity_le_of_weak (h : IsMerge A B M₁ M₂) (hint : 0 < linksBetween G M₁ M₂)
     (h₁ : externalLinks G M₁ ≤ 2 * internalLinks G M₁)
     (h₂ : externalLinks G M₂ ≤ 2 * internalLinks G M₂)

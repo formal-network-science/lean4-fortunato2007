@@ -201,8 +201,9 @@ theorem linkRatios_singleLinks (h₁ : 0 < internalLinks G M₁) (h₂ : 0 < int
 
 /-- **Eq. (17)** (`eq15`), for modules that need not have the same number of internal links
 (`sec4:unequal`): in the case of single links, `ΔQ ≥ 0` exactly when `(l₁ + 1)(l₂ + 1) ≤ L/2`, and
-`ΔQ > 0` exactly when the inequality is strict. This is Eq. (15) with `a_i = b_i = 1/l_i`; for a
-module without internal links, where these ratios have no meaning, it is `ΔQ` itself. -/
+`ΔQ > 0` exactly when the inequality is strict. This is Eq. (15) with `a_i = b_i = 1/l_i`. Departure
+from the paper: for a module without internal links these ratios have no meaning, and the proof uses
+the formula for `ΔQ` itself. -/
 theorem equation17_unequal :
     (modularity G A ≤ modularity G B ↔
       ((internalLinks G M₁ + 1) * (internalLinks G M₂ + 1) : ℝ) ≤ linkCount G / 2) ∧

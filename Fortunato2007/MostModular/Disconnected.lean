@@ -80,7 +80,9 @@ theorem tendsto_equation6 : Tendsto (fun m : ℕ => 1 - 1 / (m : ℝ)) atTop (�
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {c : V → ι}
 
 /-- **Eq. (6)** (`eq3`), for `m` disjoint cliques with `k ≥ 2` nodes: the partition into the cliques
-has maximal modularity, and its modularity is `1 - 1/m`. -/
+has maximal modularity, and its modularity is `1 - 1/m`. This is also Corollary 6.4 of Brandes et
+al., *On modularity clustering*, IEEE Transactions on Knowledge and Data Engineering 20 (2008),
+172–188. -/
 theorem equation6_cliques [Nonempty ι] {k : ℕ} (hk : 2 ≤ k) (hc : ∀ i, G.IsNClique k (block c i))
     (h0 : ∀ u v, G.Adj u v → c u = c v) :
     IsOptimal G (labelPartition c) ∧

@@ -8,7 +8,10 @@ public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 A complete graph with few links to the rest of the network is never split by a partition of maximal
 modularity: `exists_superset_of_isOptimal`. This is what makes it possible to determine the
-partition of maximal modularity of a network made of cliques. -/
+partition of maximal modularity of a network made of cliques. Brandes et al., *On modularity
+clustering*, IEEE Transactions on Knowledge and Data Engineering 20 (2008), 172–188, prove the same
+of the cliques of the networks that they build to show that maximizing the modularity is
+NP-hard. -/
 
 @[expose] public section
 

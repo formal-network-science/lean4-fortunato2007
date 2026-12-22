@@ -14,7 +14,9 @@ has the modularity `(S - r)/S - 1/r = Q_M(r, S)`. For `S = k²` the partition in
 best among all partitions, with modularity `1 - 2/√S`: the assumption of the source, that the
 modules have the same size, is not needed. McDiarmid and Skerman, *Modularity of regular and
 treelike graphs*, Journal of Complex Networks 6 (2018), 596–619, show in this way that their bound
-for networks without bridges is reached. -/
+for networks without bridges is reached. For every number of nodes, the partitions of maximal
+modularity of the lattice are given by Theorem 6.7 of Brandes et al., *On modularity clustering*,
+IEEE Transactions on Knowledge and Data Engineering 20 (2008), 172–188. -/
 
 @[expose] public section
 
