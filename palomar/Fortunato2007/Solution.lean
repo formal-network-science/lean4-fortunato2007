@@ -110,7 +110,7 @@ theorem equation16 (h : IsMerge A B M₁ M₂) (hl : internalLinks G M₁ = inte
     (hQ : modularity G A < modularity G B) : (internalLinks G M₁ : ℝ) < linkCount G / 4 := by
   exact Fortunato2007.equation16 h hl hQ
 
-/-- The value `L/4` of Eq. (16) is reached for `a₁ = a₂ = 2`, `b₁ = b₂ = 0`: then, for `l > 0`, the
+/-- The value `L/4` of Eq. (16) cannot be lowered: for `a₁ = a₂ = 2`, `b₁ = b₂ = 0` and `l > 0`, the
 merger raises the modularity if and only if `l < L/4`. -/
 theorem equation16_iff (h : IsMerge A B M₁ M₂) (hr : LinkRatios G M₁ M₂ 2 2 0 0)
     (hl₁ : 0 < internalLinks G M₁) :

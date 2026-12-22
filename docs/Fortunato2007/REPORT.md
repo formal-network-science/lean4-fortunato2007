@@ -16,18 +16,18 @@ Status of the formalization:
   results on real networks, estimates and beliefs without a precise statement.
 - The paper takes from other works the definition of the modularity, a definition of community, and
   two values that its own computation reproduces. They are stated and proved in
-  [`Fortunato2007/External/`](../../Fortunato2007/External) (Section 2). Nothing is assumed.
+  [`Fortunato2007/External/`](../../Fortunato2007/External) (Section 2).
 - There is no `sorry` outside the Challenge and no `axiom`. [`scripts/Audit.lean`](../../scripts/Audit.lean)
   checks that every declaration of the library depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and
   [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound).
 - The Challenge, [`palomar/Fortunato2007/Challenge.lean`](../../palomar/Fortunato2007/Challenge.lean),
   restates the main results in Mathlib's vocabulary; Comparator accepts the Solution.
-- Corrected statements: the maximum of the modularity over connected networks (E4), the thresholds
+- Corrected statements: the bound for the modularity of connected networks (E4), the thresholds
   of Eqs. (17) and (21) (E6, E9), the second form of Eq. (20) (E7), and the claim that any two
   interconnected modules below the threshold are merged (E8). The resolution limit itself stands: small
   modules are merged in the partitions of maximal modularity, at a scale of order `√L`.
-- The proofs follow the paper's derivations, with the departures of Section 7, which its errors
-  force.
+- The proofs follow the paper's derivations, with the departures of Section 7, which its errors force for
+  the most part.
 
 ## 1. Summary
 
@@ -41,8 +41,9 @@ Status of the formalization:
 | | E3: with components other than cliques, `1 - 1/m` need not be the maximal modularity |
 | Slips at the boundary | E1: `l_s < L` "is always true". E5: `ΔQ > 0` when Eq. (15) is not satisfied. E10: `l_S < L` "is always satisfied" |
 | Imprecise claims | E2: the expected fraction of links in the null model |
+| Typo | E11 |
 | Gaps | the optimality of the partitions of Eq. (6) and of Fig. 3 is asserted without an argument (Section 7) |
-| Missing hypotheses | `l_s > 0` in Eqs. (4) and (5); cliques with at least three nodes and an even number of them in the claims on Fig. 3A (Section 4) |
+| Missing hypotheses | `l_s > 0` in Eqs. (4) and (5); cliques with at least three nodes and an even number of them in the claims on Fig. 3A; small cliques with more than one node in Fig. 3B (Section 4) |
 | Redundant hypotheses | Section 5 |
 | Use of cited results | correct |
 
@@ -54,14 +55,14 @@ Status of the formalization:
 | --- | --- | --- | --- | --- |
 | The modularity `∑_i (e_ii - a_i²)` | Eq. (1) | Newman and Girvan 2004, Eq. (5) | [`External.NewmanGirvan2004.modularity`](../../Fortunato2007/External/NewmanGirvan2004/Modularity.lean#L39) | a definition; [`equation1`](../../Fortunato2007/Modularity.lean#L50) proves that Eq. (1) is this quantity |
 | A community in the weak sense | Section 2, `a < 2`; Section 4 | Radicchi et al. 2004, Eq. (2) | [`External.RadicchiEtAl2004.IsWeakCommunity`](../../Fortunato2007/External/RadicchiEtAl2004/WeakCommunity.lean#L34) | a definition; [`isWeakCommunity_iff_lt_two`](../../Fortunato2007/Modularity.lean#L198) proves the paper's form of it |
-| `m` disjoint fully connected components have the modularity `1 - 1/m`, which tends to `1` | Eq. (6) | Danon et al. 2005, Section 2 | [`External.DanonEtAl2005.tendsto_modularity`](../../Fortunato2007/External/DanonEtAl2005/DisjointComponents.lean#L42) | the source's computation. The paper computes the value again, with numbers of links, and so does [`equation6`](../../Fortunato2007/MostModular/Disconnected.lean#L52) |
+| `m` disjoint fully connected components have the modularity `1 - 1/m`, which tends to `1` | Eq. (6) | Danon et al. 2005, Section 2 | [`External.DanonEtAl2005.modularity_disjointComponents`](../../Fortunato2007/External/DanonEtAl2005/DisjointComponents.lean#L32), [`External.DanonEtAl2005.tendsto_modularity`](../../Fortunato2007/External/DanonEtAl2005/DisjointComponents.lean#L42) | the source's computation. The paper computes the value again, with numbers of links, and so does [`equation6`](../../Fortunato2007/MostModular/Disconnected.lean#L52) |
 | The modularity `(S - r)/S - 1/r` of a one-dimensional lattice divided into `r` modules, and its maximum `1 - 2/√S` | after Eq. (10), as a result that Eq. (11) coincides with | Guimerà, Sales-Pardo and Amaral 2004, Eqs. (3) and (4) | [`External.GuimeraEtAl2004.equation4`](../../Fortunato2007/External/GuimeraEtAl2004/OneDimensionalLattice.lean#L39) | the source states the maximum without a derivation; the proof completes a square |
 
 ### Standard facts used without citation
 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
-| The degrees sum to twice the number of links | Eq. (1), Section 2 | Mathlib's `SimpleGraph.dart_card_eq_twice_card_edges`, counted by modules in [`Fortunato2007/Counts.lean`](../../Fortunato2007/Counts.lean) |
+| The degrees sum to twice the number of links | Eq. (1), Section 2 | [`sum_totalDegree`](../../Fortunato2007/Counts.lean#L171), by counting the pairs of linked nodes; for the null model, Mathlib's `SimpleGraph.dart_card_eq_twice_card_edges` |
 | A sum of squares with a given sum is smallest when the terms are equal | Eq. (9), "easy to see" | the sum of squares of the differences, in [`ringExpression_eq`](../../Fortunato2007/MostModular/Ring.lean#L107) |
 | A connected network with `n` nodes has at least `n - 1` links | the nodes of a module, Section 3; the `m - 1` links between `m` modules | Mathlib's `SimpleGraph.Connected.card_vert_le_card_edgeSet_add_one`; for the modules, [`SimpleGraph.Connected.card_le_card_filter_edgeFinset_add_one`](../../Fortunato2007/Basic/Combinatorics/SimpleGraph/Quotient.lean#L46) |
 | A function whose derivative is positive before a point and negative after it has its maximum there | after Eq. (10) | Mathlib's `strictMonoOn_of_deriv_pos`, `strictAntiOn_of_deriv_neg` |
@@ -131,17 +132,19 @@ The assumption changes the value, although not the scale:
 
 - with `m - 1` links between modules, the bound for a connected network is `1 - (m - 1)/L - 1/m`
   ([`modularity_le_of_connected`](../../Fortunato2007/MostModular/Connected.lean#L34)), whose maximum over `m` is still at `m = √L`, and equals
-  `(1 - 1/√L)² = 1 - 2/√L + 1/L` ([`modularity_le_sq_of_connected`](../../Fortunato2007/MostModular/Connected.lean#L47));
+  `(1 - 1/√L)² = 1 - 2/√L + 1/L` ([`modularity_le_sq_of_connected`](../../Fortunato2007/MostModular/Connected.lean#L47)). This bound is not attained for
+  `L > 1`: equality needs `√L` modules of total degree `2√L` joined by `√L - 1` links, and a module with a
+  single link to the others has an odd total degree;
 - a path with five nodes has `L = 4`, so that `Q_M(L) = 0`, and a partition with the modularity `7/32`
   ([`path_modularity`](../../Fortunato2007/MostModular/Connected.lean#L187)). For larger networks, a path with `26` nodes has `L = 25`, `Q_M(L) = 0.6`, and a
-  partition into six modules with the modularity `0.6328`;
+  partition into five modules with the modularity `0.6392`;
 - for a network that is not connected, the bound is `1 - 1/L` ([`modularity_le_one_sub_inv`](../../Fortunato2007/MostModular/Connected.lean#L85)), the value
   of `L` disjoint links.
 
 The value `1 - 2/√L` is the maximum for the ring-like configurations of Fig. 1 ([`equation9`](../../Fortunato2007/MostModular/Ring.lean#L157),
 [`equation11`](../../Fortunato2007/MostModular/OptimalNumber.lean#L74)), and more generally an upper bound for connected networks without bridges with `L ≥ 4`
 ([`modularity_le_of_bridgeless`](../../Fortunato2007/MostModular/Bridgeless.lean#L86)), which the one-dimensional lattice attains for square `L`
-([`isOptimal_lattice`](../../Fortunato2007/MostModular/Lattice.lean#L110)). The conclusions that the paper draws hold: the best number of modules is of
+([`isOptimal_lattice`](../../Fortunato2007/MostModular/Lattice.lean#L111)). The conclusions that the paper draws hold: the best number of modules is of
 order `√L`, and the largest modularity tends to `1`.
 
 TeX lines 346–349 need the same care: a network with "many more than `√L` modules" has a modularity
@@ -151,10 +154,11 @@ satisfies `(m - √L)² > m` ([`modularity_lt_of_many`](../../Fortunato2007/Most
 
 ### E5. Section 4: when Eq. (15) is not satisfied
 
-"The inequality of Eq. (15) is not satisfied. In such a situation, we have `ΔQ > 0`" (published
-version; TeX lines 427–431 have "we can have"). The negation of the strict inequality (15) is
-`ΔQ ≥ 0` ([`modularity_le_iff`](../../Fortunato2007/ResolutionLimit/Merge.lean#L212)), and `ΔQ = 0` occurs, for example in the extreme case that the paper
-describes later, a network split in two halves ([`modularity_eq_of_halves`](../../Fortunato2007/ResolutionLimit/WholeNetwork.lean#L26)). [`modularity_lt_iff`](../../Fortunato2007/ResolutionLimit/Merge.lean#L218) gives
+It is possible to choose `l_1` and `l_2` "so that the inequality of Eq. 15 is not satisfied. In such a
+situation, we have `ΔQ > 0`" (published version; TeX lines 427–431 have "we can have"). The negation of
+the strict inequality (15) is `ΔQ ≥ 0` ([`modularity_le_iff`](../../Fortunato2007/ResolutionLimit/Merge.lean#L212)), and `ΔQ = 0` occurs, for example in the
+extreme case that the paper describes later, a network split in two halves
+([`modularity_eq_of_halves`](../../Fortunato2007/ResolutionLimit/WholeNetwork.lean#L26)). [`modularity_lt_iff`](../../Fortunato2007/ResolutionLimit/Merge.lean#L218) gives
 the condition for `ΔQ > 0`. Eqs. (16) and (17) inherit the ambiguity, and the formal statements say
 which of the two they mean.
 
@@ -174,12 +178,13 @@ With these values Eq. (15) reads `l > 2 L (1/l) / (2/l + 2)² = L l / (2 (l + 1)
 Counterexample to the printed form ([`IsRingOfCliques.equation17_counterexample`](../../Fortunato2007/Consequences/Merging.lean#L55)): in a ring of `20`
 cliques with five nodes, `l = 10 < √(L/2) = √110`, and merging two consecutive cliques lowers the
 modularity, by `1/2200`. The two forms differ by `1`, which the paper's order of magnitude `√L` does not
-see.
+see. Berry et al. have the exact threshold, for weighted networks (Section 10).
 
 ### E7. Eq. (20) and Fig. 3A: `n` compared with `√(2L)`
 
 The published version says after Eq. (20), `m (m - 1) + 2 > n`, that it "can also be rewritten as
-`n < √L`". Since `L = n (m (m - 1) + 2) / 2`, Eq. (20) is equivalent to `n < √(2L)`
+`n < √L`". Since `L = n (m (m - 1) + 2) / 2`, Eq. (20) is equivalent to
+`n < √(2L)`, and the opposite inequality, `Q_pairs > Q_single`, to `n > √(2L)`
 ([`IsRingOfCliques.equation20_sqrt`](../../Fortunato2007/Consequences/RingOfCliques.lean#L141)). The ring of `20` cliques with five nodes satisfies Eq. (20),
 `22 > 20`, and has `L = 220`, `√L ≈ 14.8`. The arXiv version has no such sentence. In both versions the
 caption of Fig. 3A says that cliques are combined "if the number of cliques is larger than about `√L`",
@@ -210,11 +215,18 @@ both have at most `√(L/8)` internal links ([`modularity_le_of_le_sqrt`](../../
 modules joined by one link with `l_i^out = 2 l_i` ([`modularity_le_iff_of_weak`](../../Fortunato2007/ResolutionLimit/WeakModules.lean#L73)). The scale is again of
 order `√L`.
 
+The published Conclusions say that the resolution limit "does not depend on particular network
+structures, but results only from the comparison between the number of links of the interconnected
+communities and the total number of links of the network" (TeX lines 770–774 are similar). As the
+abstract says, it also depends on "the degree of interconnectedness of the modules": with `l = 3` and
+`L = 39`, two modules with single links are better merged ([`equation17`](../../Fortunato2007/ResolutionLimit/Thresholds.lean#L243)), and the two triangles are not.
+
 ### E9. Eq. (21): what `l_S < √(2L)` says
 
 TeX lines 588–601: "if modularity optimization finds a module `S` with `l_S` internal links, it may be
 that the latter is a combination of two or more smaller communities if `l_S < 2 l_R^min = √(2L)`", and
-"the internal partition of `S` can be arbitrary, as long as the pieces are modules". The first sentence
+"the internal partition of `S` can be arbitrary, as long as the pieces are modules", which the published
+version specifies as "modules in the weak sense" of Radicchi et al. The first sentence
 says "it may be", and is not a claim that can fail. The precise statements behind it are:
 
 - for a connected component `S`, Eq. (21) holds as printed, whatever the structure of `S`: if
@@ -243,19 +255,18 @@ communities, with `L/4` internal links each and `L/2` between them", and "this l
 course always satisfied". In that example the merged module is the whole network, with `l_S = L`
 ([`modularity_eq_of_halves`](../../Fortunato2007/ResolutionLimit/WholeNetwork.lean#L26); [`twoFuzzy_counts`](../../Fortunato2007/ResolutionLimit/WholeNetwork.lean#L70) gives such networks). The bound is `l_S ≤ L`.
 
-### E11. Typos
+### E11. Typo
 
-- TeX line 325: "Since `m` is not a real number" should be "Since `m` is an integer".
-- TeX lines 585–587: "the largest structure one can form by merging a pair of modules of any type
-  (including cliques) has at least `2 l_R^min` internal links": what is shown is that structures of
-  this size can be formed ([`sqrt_le_of_halves`](../../Fortunato2007/ResolutionLimit/WholeNetwork.lean#L50)).
+TeX line 325: "Since `m` is not a real number" should be "Since `m` is an integer". The published version
+has "Because `m` is actually integer".
 
 ## 4. Missing hypotheses
 
 | Where | Missing hypothesis | Counterexample without it | In the formalization |
 | --- | --- | --- | --- |
 | Eqs. (4), (5) | `l_s > 0` | a set of isolated nodes: `l_s = 0 < 4L/(a + 2)²`, and its term in the modularity is `0` | a hypothesis of [`equation4`](../../Fortunato2007/Modularity.lean#L101) and [`equation5`](../../Fortunato2007/Modularity.lean#L208) |
-| Section 5, the best partitions of the ring of cliques | `m ≥ 3` nodes in each clique | for `m = 2` the ring of cliques is a cycle, where the links of the "cliques" and the links between them play the same role; a clique has one internal and two external links, and is not a module in the sense of Eq. (5) | a hypothesis of [`IsRingOfCliques.isOptimal_single`](../../Fortunato2007/Consequences/RingOfCliques.lean#L212), [`IsRingOfCliques.isOptimal_pairs`](../../Fortunato2007/Consequences/RingOfCliques.lean#L223) and the statements that use them |
+| Section 5, the best partitions of the ring of cliques | `m ≥ 3` nodes in each clique | `m = 2`, `n = 4`: the ring is a cycle with eight nodes. The partition into the cliques has the modularity `1/4`, and three modules of 3, 3 and 2 consecutive nodes have `9/32`. A clique with two nodes has one internal and two external links, and is not a module in the sense of Eq. (5) | a hypothesis of [`IsRingOfCliques.isOptimal_single`](../../Fortunato2007/Consequences/RingOfCliques.lean#L212), [`IsRingOfCliques.isOptimal_pairs`](../../Fortunato2007/Consequences/RingOfCliques.lean#L223) and the statements that use them |
+| Section 5, the four cliques of Fig. 3B | small cliques with more than one node | `p = 1`: merging the two small cliques also with the large one next to them gives a modularity larger by `2/L²` | `p ≥ 3`, a hypothesis of [`IsFourCliques.isOptimal_merged`](../../Fortunato2007/Consequences/FourCliques.lean#L174) |
 | Section 5, the groups of Fig. 3A | `n` even, or `n > 2 (m (m - 1) + 2)` | E7: an odd number of cliques, for example `n = 23`, `m = 5` | a hypothesis of [`IsRingOfCliques.two_le_card_labelsIn`](../../Fortunato2007/Consequences/Merging.lean#L102) |
 
 Two conditions that the paper leaves implicit follow from its setting, and are not missing:
@@ -272,8 +283,8 @@ Two conditions that the paper leaves implicit follow from its setting, and are n
 | Eq. (16) | `M_1` and `M_2` are modules | dropped in [`equation16`](../../Fortunato2007/ResolutionLimit/Thresholds.lean#L79) |
 | Eq. (17) | the two modules satisfy Eq. (5) | dropped in [`equation17`](../../Fortunato2007/ResolutionLimit/Thresholds.lean#L243) |
 | Eq. (18) | the number `n` of cliques is even | dropped in [`IsRingOfCliques.equation18`](../../Fortunato2007/Consequences/RingOfCliques.lean#L69) |
-| Eqs. (7) to (9) | the modules are connected, and so is the network | dropped in [`equation7`](../../Fortunato2007/MostModular/Ring.lean#L136), [`equation8`](../../Fortunato2007/MostModular/Ring.lean#L146), [`equation9`](../../Fortunato2007/MostModular/Ring.lean#L157) |
-| Section 5, the four cliques of Fig. 3B | `p < m` | dropped in [`IsFourCliques.isOptimal_merged`](../../Fortunato2007/Consequences/FourCliques.lean#L174), whose condition is `(p (p - 1) + 2)² ≤ 2L` |
+| Eqs. (7) to (9) | the network is connected | dropped in [`equation7`](../../Fortunato2007/MostModular/Ring.lean#L136), [`equation8`](../../Fortunato2007/MostModular/Ring.lean#L146), [`equation9`](../../Fortunato2007/MostModular/Ring.lean#L157) |
+| Section 5, the four cliques of Fig. 3B | `p < m` | follows, for `p ≥ 3`, from the condition `(p (p - 1) + 2)² ≤ 2L` of [`IsFourCliques.isOptimal_merged`](../../Fortunato2007/Consequences/FourCliques.lean#L174) |
 
 ## 6. How the formalization reads the paper
 
@@ -288,7 +299,7 @@ Two conditions that the paper leaves implicit follow from its setting, and are n
 - **The modularity.** `modularity G P` is the real number of Eq. (1). Division by zero is zero, so that
   it is `0` for a network without links.
 - **Modules.** [`IsModule`](../../Fortunato2007/Modularity.lean#L59) is Eq. (2). The statements about the "modules" of Sections 4 and 5 have as
-  hypotheses the inequalities of Eq. (5) that their proofs need, in the weak form `l^out ≤ 2 l`.
+  hypotheses the inequalities of Eq. (5) that their proofs need, most often in the weak form `l^out ≤ 2 l`.
 - **Mergers.** `IsMerge A B M₁ M₂` says that `B` has the modules of `A`, with `M₁` and `M₂` replaced by
   their union: the "split of the rest of the network is arbitrary but identical in both partitions".
   The ratios `a_1, a_2, b_1, b_2` are real numbers with `l_int = a_1 l_1 = a_2 l_2`, `l_1^out = b_1 l_1`,
@@ -315,13 +326,25 @@ Two conditions that the paper leaves implicit follow from its setting, and are n
   ([`IsRingOfCliques.isOptimal_pairs`](../../Fortunato2007/Consequences/RingOfCliques.lean#L223), [`IsRingOfCliques.eq_pair_of_isOptimal`](../../Fortunato2007/Consequences/RingOfCliques.lean#L231)).
 - **Fig. 3B.** "If `m` is large enough with respect to `p`" is `(p (p - 1) + 2)² ≤ 2L`, the exact
   condition for the merger of the two small cliques not to lower the modularity
-  ([`IsFourCliques.merge_iff`](../../Fortunato2007/Consequences/FourCliques.lean#L76)), with `p ≥ 3`.
+  ([`IsFourCliques.merge_iff`](../../Fortunato2007/Consequences/FourCliques.lean#L76)), with `p ≥ 3`. The links between the cliques are read from the figure: one
+  between the two large cliques, one from the second large clique to each small one, and one between the
+  small ones ([`IsFourCliques`](../../palomar/Fortunato2007/Challenge.lean#L127)).
+- **"For `l_1 ≠ l_2` the conclusion is similar"** (Section 4). In place of Eq. (16), `l_1 + l_2 < L/2` for
+  modules with `a_i + b_i ≤ 2` ([`equation16_unequal`](../../Fortunato2007/ResolutionLimit/Thresholds.lean#L132)); in place of Eq. (17), `(l_1 + 1)(l_2 + 1) ≤ L/2`
+  ([`equation17_unequal`](../../Fortunato2007/ResolutionLimit/Thresholds.lean#L207)).
+- **"The more interconnected the modules, the larger will be the resulting supermodule"** (Section 5). The
+  coefficient of `L` in Eq. (15) increases with `a_1 = a_2 ≤ 2` ([`coefficient_lt`](../../Fortunato2007/ResolutionLimit/Thresholds.lean#L55)).
+- **"The largest structure one can form by merging a pair of modules"** (Section 5). That it "has at least
+  `2 l_R^min` internal links" is read as: mergers that do not lower the modularity can give structures of
+  this size ([`sqrt_le_of_halves`](../../Fortunato2007/ResolutionLimit/WholeNetwork.lean#L50)).
+- **The number of partitions** (Section 1). That it grows exponentially with the number of nodes is the
+  bound `k^(N - k)`, for `N` nodes and every `k ≤ N` ([`pow_le_card_finpartition`](../../Fortunato2007/Introduction.lean#L24)).
 - **"First generation".** The optimization inside a module found by optimization is that of the
   subnetwork that it induces: for a pair of cliques, the only partition of maximal modularity is the
   one into the two cliques ([`IsRingOfCliques.eq_labelPartition_of_pair`](../../Fortunato2007/Consequences/TwoCliques.lean#L121)).
 - **The Conclusions.** "The definition of community implied by modularity is actually not consistent
   with its optimization" is the ring of cliques, whose cliques satisfy Eqs. (2) and (5) and are not the
-  best partition ([`IsRingOfCliques.not_isOptimal`](../../Fortunato2007/Conclusions.lean#L42)). "The modules would be smaller and so would be each
+  best partition ([`IsRingOfCliques.isModule_block`](../../Fortunato2007/Consequences/Merging.lean#L74), [`IsRingOfCliques.not_isOptimal`](../../Fortunato2007/Conclusions.lean#L42)). "The modules would be smaller and so would be each
   term of the sum" is the term of a module of the ring as a function of the number of modules
   ([`term_lt`](../../Fortunato2007/Conclusions.lean#L71)).
 
@@ -331,7 +354,7 @@ Corrected statements:
 - Eq. (21): `l_S ≤ √(2L) - 1` in the case of Eq. (17), and as printed for a connected component (E9).
 - The claim on any two interconnected modules: with `√(L/8)` (E8).
 - The second form of Eq. (20): `n < √(2L)` (E7).
-- The maximum of the modularity over connected networks: `(1 - 1/√L)²` (E4).
+- The upper bound for the modularity of connected networks: `(1 - 1/√L)²` in place of `1 - 2/√L` (E4).
 - The maximal modularity of a forest: among the partitions into at most `m` modules (E3).
 
 ## 7. Departures from the paper's proofs
@@ -363,14 +386,15 @@ results use none.
 | Result | Lean | Results from prior work used |
 | --- | --- | --- |
 | The limit of Eq. (6) (`sec3:cliquesLimit`) | [`tendsto_equation6`](../../Fortunato2007/MostModular/Disconnected.lean#L77) | [`External.DanonEtAl2005.tendsto_modularity`](../../Fortunato2007/External/DanonEtAl2005/DisjointComponents.lean#L42) |
-| The best partition of the lattice (`sec3:lattice`) | [`isOptimal_lattice`](../../Fortunato2007/MostModular/Lattice.lean#L110) | [`External.GuimeraEtAl2004.equation4`](../../Fortunato2007/External/GuimeraEtAl2004/OneDimensionalLattice.lean#L39) |
+| The best partition of the lattice (`sec3:lattice`) | [`isOptimal_lattice`](../../Fortunato2007/MostModular/Lattice.lean#L111) | [`External.GuimeraEtAl2004.equation4`](../../Fortunato2007/External/GuimeraEtAl2004/OneDimensionalLattice.lean#L39) |
 | The maximal modularity depends on the network (`sec2:differs`) | [`modularity_lattice_lt`](../../Fortunato2007/Conclusions.lean#L20) | [`External.GuimeraEtAl2004.equation4`](../../Fortunato2007/External/GuimeraEtAl2004/OneDimensionalLattice.lean#L39) |
 
 The route check ([`scripts/route_check.py`](../../scripts/route_check.py)) compares the results that each
 proof uses with those that the paper's derivation cites. The differences are in
 [`route_differences.tsv`](route_differences.tsv), each with its reason: the departures of Section 7,
-claims that the paper asserts, and steps where the paper refers to an equation whose content is, in
-the formalization, a definition.
+claims that the paper asserts, steps where the paper refers to an equation whose content is, in the
+formalization, a definition, and the maximum of `Q_M(m, L)` over `m`, which is proved from the sign of the
+derivative and implies that `√L` is its zero.
 
 ## 9. Not formalized
 
@@ -379,6 +403,7 @@ the formalization, a definition.
   (21).
 - Estimates and expectations without a precise statement: a value of `Q` larger than `0.3`–`0.4` is "a
   clear indication" of modules; a very large module conceals substructures with a small probability;
+  the problem "can only get worse if we increase the network size";
   the problem is "most likely to occur" for modules with about `√(2L)` links or fewer.
 - The beliefs of the published Conclusions: quality functions that are sums over the modules "will have
   a resolution limit", and an average over the modules would give "very different results". Section 10
@@ -414,12 +439,14 @@ was found.
 
 - Brandes, Delling, Gaertler, Görke, Hoefer, Nikoloski and Wagner, *On modularity clustering* (IEEE
   Trans. Knowl. Data Eng. 20, 172–188, 2008, <https://doi.org/10.1109/TKDE.2007.190689>; first version
-  August 2006, <https://arxiv.org/abs/physics/0608255>, a month after the paper's). They prove that
-  maximizing the modularity is NP-hard. Their published version cites the paper, and has results that
-  overlap with what the formalization proves beyond the paper's text: the maximal modularity of `k`
-  disjoint cliques of the same size is `1 - 1/k` (Corollary 6.4), the partitions of maximal modularity
-  of a cycle of any length (Theorem 6.7), and the fact that such a partition splits none of the cliques
-  of the networks that they build (Lemma 4.1).
+  of August 2006, under the title *Maximizing Modularity is hard*,
+  <https://arxiv.org/abs/physics/0608255>, a month after the paper's). They prove that maximizing the
+  modularity is NP-hard, and in both versions that a partition of maximal modularity splits none of the
+  cliques of the networks that they build (Lemma 4.1 of the published version). Both cite the paper.
+  The published version also has results that overlap with what the formalization proves beyond the
+  paper's text: the maximal modularity of `k` disjoint cliques of the same size is `1 - 1/k` (Corollary
+  6.4), and the partitions of maximal modularity of a cycle of any length (Proposition 6.5, Lemma 6.6
+  and Theorem 6.7).
 
 ### Since the paper
 
@@ -430,18 +457,22 @@ Extensions of the resolution limit:
   Reichardt and Bornholdt, with its resolution parameter `γ`: the best number of modules is `√(γL)`.
 - Good, de Montjoye and Clauset (Phys. Rev. E 81, 046106, 2010, <https://arxiv.org/abs/0910.0165>)
   revisit the ring of cliques: groups of `ℓ` cliques are better than groups of `ℓ - 1` when the number
-  of cliques exceeds `ℓ (ℓ - 1) (m (m - 1)/2 + 1)`, and a weighted ring exists where merging never helps.
-  They attribute the limit to the difference between the number of links between two modules and the
-  one that the null model expects. They also show that many partitions have a modularity close to the
-  maximum. [`IsRingOfCliques.isOptimal_groups`](../../Fortunato2007/Consequences/RingOfCliques.lean#L187) proves that, between their thresholds, the groups of `ℓ`
-  cliques are the best among all partitions when `ℓ` divides the number of cliques.
+  of cliques exceeds `ℓ (ℓ - 1) (m (m - 1)/2 + 1)`, and if the same weight is spread over links from each
+  clique to all the others, merging two cliques never helps. They attribute the limit to the difference
+  between the number of links between two modules and the one that the null model expects, and show that
+  many partitions have a modularity close to the maximum. They give the modularity of the best partition
+  of the ring without a proof (Appendix A), with a number `ℓ` that is smaller by one than their
+  inequality implies. [`IsRingOfCliques.isOptimal_groups`](../../Fortunato2007/Consequences/RingOfCliques.lean#L187) proves that, between their thresholds, the
+  groups of `ℓ` cliques are the best among all partitions when `ℓ` divides the number of cliques.
 - Berry, Hendrickson, LaViolette and Phillips (Phys. Rev. E 83, 056119, 2011,
-  <https://doi.org/10.1103/PhysRevE.83.056119>) derive the limit for weighted networks, and use weights to
-  lower it.
+  <https://doi.org/10.1103/PhysRevE.83.056119>, <https://arxiv.org/abs/0903.1072>) derive the limit for
+  weighted networks, `√(Wε/2) - ε` for a total weight `W` and links of weight `ε` between modules, and use
+  weights to lower it. For `ε = 1` it is the threshold `√(L/2) - 1` of E6.
 - Lancichinetti and Fortunato (Phys. Rev. E 84, 066122, 2011, <https://arxiv.org/abs/1107.1155>) show
   that a resolution parameter does not solve the problem: small modules are merged and large ones are
   split, and in networks with modules of very different sizes no value avoids both.
-- Lu, Cross and Szymanski (J. Inf. Sci., 2020, <https://arxiv.org/abs/1902.04243>) explain the limit in
+- Lu, Cross and Szymanski (Information Sciences 525, 54–66, 2020,
+  <https://doi.org/10.1016/j.ins.2020.03.082>, <https://arxiv.org/abs/1902.04243>) explain the limit in
   stochastic block models by the densities of links inside and between the modules.
 
 Sharper forms of the paper's statements, for the maximum of the modularity:
@@ -455,7 +486,9 @@ Sharper forms of the paper's statements, for the maximum of the modularity:
   <https://doi.org/10.1093/comnet/cnx046>, <https://arxiv.org/abs/1606.09101>) prove in their Proposition
   10 the two bounds of E4: `1 - 2/√L + 1/L` for connected networks, and `1 - 2/√L` for connected networks
   without bridges, attained by a cycle whose length is a square. Their proof is the short one: the
-  convexity bound `∑_s d_s² ≥ (2L)²/m` and the number of links between modules.
+  convexity bound `∑_s d_s² ≥ (2L)²/m` and the number of links between modules. It takes partitions into
+  at least two parts, and the second bound needs `L ≥ 4`: it fails for the triangle, whose maximal
+  modularity is `0`.
 
 Sharper forms, for the resolution limit:
 
@@ -463,10 +496,17 @@ Sharper forms, for the resolution limit:
   <https://doi.org/10.1002/rsa.20910>, <https://arxiv.org/abs/1808.02243>) state the paper's result as: a
   connected component with fewer than `√(2L)` links is inside one module of every partition of maximal
   modularity. This is the form of Eq. (21) that holds as printed (E9).
-- Louf, McDiarmid and Skerman (preprint, 2023, <https://arxiv.org/abs/2312.07521>) claim an exact
-  criterion: a connected component is split by a partition of maximal modularity if and only if its size
-  relative to the network exceeds an expansion constant of the component. It implies the previous
-  result.
+- McDiarmid and Skerman, *Modularity and random graphs* (preprint, 2025,
+  <https://arxiv.org/abs/2509.22066>), recall this form and show that `√(2L)` is exact for a component
+  made of two connected graphs with the same number of links joined by one link, as in E9.
+- Louf, McDiarmid and Skerman (ITCS 2024, LIPIcs 287, 78:1–78:21,
+  <https://doi.org/10.4230/LIPIcs.ITCS.2024.78>, <https://arxiv.org/abs/2312.07521>) prove an exact
+  criterion (Theorem 1.4). Let `α` be the fraction of the links that a connected component `H` holds, and
+  `ĥ` the minimum over the sets of nodes `U` of `H`, other than the empty set and `H`, of
+  `e(U, H∖U) vol(H) / (vol(U) vol(H∖U))`, where `e` counts links and `vol` is the total degree. Every
+  partition of maximal modularity splits `H` if `α > ĥ`, none does if `α < ĥ`, and some do and some do not
+  if `α = ĥ`. It implies the form of Eq. (21) above, and explains E3: for the two trees, `α = 1/2` and
+  `ĥ ≤ 2/5`.
 
 Other quality functions, on which the published Conclusions express two beliefs:
 
@@ -477,11 +517,15 @@ Other quality functions, on which the published Conclusions express two beliefs:
 - Kawamoto and Rosvall (Phys. Rev. E 91, 012809, 2015, <https://arxiv.org/abs/1402.4385>) estimate the
   resolution limit of the map equation, which is set by the number of links between modules instead of
   the number of links of the network.
+- Fortunato (*Quality functions in community detection*, Proc. SPIE 6601, 660108, 2007,
+  <https://doi.org/10.1117/12.726703>, <https://arxiv.org/abs/0705.4445>) works out the average of the terms
+  of the modularity for ring-like configurations. Its best partition has two modules, whatever the
+  network, so that its scale is of order `L`.
 - Peixoto (Phys. Rev. Lett. 110, 148701, 2013, <https://doi.org/10.1103/PhysRevLett.110.148701>) finds a
   limit of the same order for the inference of stochastic block models by minimum description length: at
   most about `√N` blocks are found in a sparse network with `N` nodes.
 
-Methods built on the paper's advice: Ruan and Zhang (Phys. Rev. E 77, 016104, 2008,
+Methods that respond to the limit: Ruan and Zhang (Phys. Rev. E 77, 016104, 2008,
 <https://doi.org/10.1103/PhysRevE.77.016104>) optimize the modularity recursively inside the modules
 found, and Arenas, Fernández and Gómez (New J. Phys. 10, 053039, 2008,
 <https://doi.org/10.1088/1367-2630/10/5/053039>) change the scale by adding the same self-link to every
@@ -496,25 +540,23 @@ another system, outside the collection that this repository belongs to.
 
 ### Open directions
 
-- **The best partitions of a ring of cliques for every number of cliques.** The library proves that
-  groups of `t` consecutive cliques are the best partition when `t` divides `n` and
-  `t (t - 1) M ≤ 2 n ≤ t (t + 1) M`, with `M = m (m - 1) + 2` ([`IsRingOfCliques.isOptimal_groups`](../../Fortunato2007/Consequences/RingOfCliques.lean#L187)), and an
-  upper bound for the other values of `n`. The statement to aim for is that the best partitions have
-  groups of at most two consecutive sizes, with an explicit number of groups. For single nodes instead
-  of cliques, it is the theorem of Brandes et al. on cycles. What remains is a minimization over
-  integers.
 - **When a set of nodes with external links is not split.** Louf, McDiarmid and Skerman characterize the
   connected components that are split by a best partition. [`exists_superset_of_isOptimal`](../../Fortunato2007/Cliques.lean#L66) is a sufficient
   condition for a clique with external links not to be split. A criterion for any set of nodes, in terms
-  of its expansion and its number of external links, would contain both.
+  of its expansion and its number of external links, would contain both. For two cliques joined by one link
+  that form a component, Willson and Warnow (<https://arxiv.org/abs/2309.09386>, Lemma 7) prove that a best
+  partition keeps the component whole or splits it into the two cliques.
 - **How likely hidden modules are.** The paper says that a very large module conceals smaller ones with a
-  small probability. In a random network with planted modules, the statement to aim for is a bound on the
-  size of a module of the best partition that contains two planted ones, with high probability. It needs
-  a model for the sizes and the densities of the planted modules, and control of all partitions at once.
-- **Quality functions that are averages.** The published Conclusions suggest an average over the modules
-  instead of a sum. Whether such functions have a scale that depends on the whole network is open here:
-  the comparison of two partitions that differ by one merger involves the number of modules, and the
-  definition of Traag et al. applies to sums.
+  small probability. For a fixed number of planted modules, Bickel and Chen (PNAS 106, 21068–21073, 2009,
+  <https://doi.org/10.1073/pnas.0907096106>) and Zhao, Levina and Zhu (Ann. Statist. 40, 2266–2292, 2012,
+  <https://doi.org/10.1214/12-AOS1036>) prove that the best partition is the planted one with high
+  probability, under conditions on the densities. The open case is a number of modules that grows with the
+  network, where the statement to aim for is a bound on the size of a module of the best partition that
+  contains two planted ones. It needs control of all partitions at once.
+- **Quality functions that are averages.** Fortunato's computation (Section 10) is for ring-like
+  configurations: the average of the terms of the modularity is at most `1/m - 1/L - 1/m²`. The statement to
+  aim for is the same for all networks and partitions, and an answer to whether some average of the
+  qualities of the modules is resolution-limit-free in the sense of Traag et al.
 
 ### Simpler proofs
 
@@ -525,11 +567,20 @@ another system, outside the collection that this repository belongs to.
 - **Section 4 without the ratios `a_i`, `b_i`.** For any two modules, `ΔQ = l_int/L - d_1 d_2/(2L²)`, so that
   the merger raises the modularity if and only if `l_int > d_1 d_2/(2L)`: the number of links between the
   modules exceeds the number that the null model expects. Eqs. (14) to (17), (21) and the correct
-  thresholds of E6 and E8 are special cases, by `d = 2 l + l_int + l^out`. Checked in Lean
-  ([`IsMerge.modularity_sub`](../../Fortunato2007/ResolutionLimit/Merge.lean#L72)). Good et al. start from this form.
+  thresholds of E6 and E8 are special cases, by `d_i = 2 l_i + l_int + b_i l_i`, in the notation of
+  Section 4. Checked in Lean ([`IsMerge.modularity_sub`](../../Fortunato2007/ResolutionLimit/Merge.lean#L72)). The formula is that of Newman's greedy algorithm
+  (Phys. Rev. E 69, 066133, 2004, <https://doi.org/10.1103/PhysRevE.69.066133>). Good et al. and Fortunato's
+  review (Phys. Rep. 486, 75–174, 2010, <https://doi.org/10.1016/j.physrep.2009.11.002>) derive the limit from
+  it, the review as a bound of about `√(2L)` on the total degrees, which for modules with `l^out ≤ 2 l` gives
+  the `√(L/8)` of E8.
 
 ### The formalization
 
+- The best partitions of a ring of cliques for every number `n` of cliques. The library has them when `t`
+  divides `n` and `t (t - 1) M ≤ 2 n ≤ t (t + 1) M`, with `M = m (m - 1) + 2`
+  ([`IsRingOfCliques.isOptimal_groups`](../../Fortunato2007/Consequences/RingOfCliques.lean#L187)). In general they consist of `k` groups of sizes `⌊n/k⌋` and `⌈n/k⌉`,
+  where `S(k - 1) - S(k) ≥ 2n/M ≥ S(k) - S(k + 1)` and `S(k)` is the sum of the squares of the sizes. The
+  argument is that of Proposition 6.5 and Lemma 6.6 of Brandes et al. for cycles.
 - The theorem of Brandes et al. for cycles of any length, and the largest modularity of connected networks
   with given numbers of links and modules, by Trajanovski et al., would complete Section 3.
 - The criterion of Louf et al. would replace [`IsOptimal.exists_superset_of_component`](../../Fortunato2007/ResolutionLimit/Components.lean#L60), which it implies.

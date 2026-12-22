@@ -16,7 +16,7 @@ partition of larger modularity, even when they are complete graphs joined by a s
 
 Every mathematical claim of the paper is formalized and proved, in corrected form where it is false:
 its equations (1) to (21), its claims in running text, and the optimality of the partitions that it
-gives for its examples. Nothing is assumed. The results on real networks are not formalized
+gives for its examples. The results on real networks are not formalized
 ([`REPORT.md`](docs/Fortunato2007/REPORT.md), Section 9).
 
 ## Status
@@ -24,7 +24,7 @@ gives for its examples. Nothing is assumed. The results on real networks are not
 | Part of the paper | Formalization |
 | --- | --- |
 | Modularity and the notion of community, Eqs. (1) to (5) | proved, with `l_s > 0` in Eqs. (4) and (5) |
-| The most modular network, Eqs. (6) to (11) | proved for ring-like configurations; the maximum for all connected networks in corrected form (E4) |
+| The most modular network, Eqs. (6) to (11) | proved for ring-like configurations; the bound for all connected networks in corrected form (E4) |
 | The resolution limit, Eqs. (12) to (17) | proved; the threshold of Eq. (17) in corrected form (E6) |
 | Consequences, Eqs. (18) to (21): the ring of cliques, the four cliques, the size of a merged module | proved; the thresholds for two arbitrary modules (E8) and in Eq. (21) (E9) in corrected form |
 | Consequences: the analysis of real networks | not formalized (empirical) |
@@ -43,16 +43,16 @@ the number of links inside each of them, and "best" means of maximal modularity.
 | Eq. (6) ★ | [`equation6_cliques`](Fortunato2007/MostModular/Disconnected.lean#L86) | the partition of `m` disjoint cliques of the same size into the cliques is the best one, with modularity `1 - 1/m` |
 | Eq. (9) ★ | [`equation9`](Fortunato2007/MostModular/Ring.lean#L157) | a ring-like configuration of `m` modules has a modularity of at most `1 - m/L - 1/m`, with equality when every module has `L/m - 1` links |
 | Eq. (11) ★ | [`maxModularity_le`](Fortunato2007/MostModular/OptimalNumber.lean#L62), [`equation11`](Fortunato2007/MostModular/OptimalNumber.lean#L74) | the maximum of `1 - m/L - 1/m` over `m` is `1 - 2/√L`, at `m = √L` |
-| Section 3 ★ | [`modularity_le_sq_of_connected`](Fortunato2007/MostModular/Connected.lean#L47), [`modularity_le_of_bridgeless`](Fortunato2007/MostModular/Bridgeless.lean#L86) | the modularity is at most `(1 - 1/√L)²` for connected networks, and at most `1 - 2/√L` for those without bridges |
+| Section 3 ★ | [`modularity_le_sq_of_connected`](Fortunato2007/MostModular/Connected.lean#L47), [`modularity_le_of_bridgeless`](Fortunato2007/MostModular/Bridgeless.lean#L86) | the modularity is at most `(1 - 1/√L)²` for connected networks, and at most `1 - 2/√L` for those without bridges and with `L ≥ 4` |
 | Section 2 ★ | [`modularity_lt_one`](Fortunato2007/MostModular/Connected.lean#L124), [`exists_modularity_gt`](Fortunato2007/MostModular/Connected.lean#L166) | the least upper bound of the modularity is `1`, and it is not attained |
 | Eqs. (14), (15) ★ | [`equation14`](Fortunato2007/ResolutionLimit/Merge.lean#L176), [`equation15`](Fortunato2007/ResolutionLimit/Merge.lean#L196) | `Q_B - Q_A`, and the condition for `Q_A > Q_B` |
-| Eq. (16) ★ | [`equation16`](Fortunato2007/ResolutionLimit/Thresholds.lean#L79), [`equation16_iff`](Fortunato2007/ResolutionLimit/Thresholds.lean#L105) | merging can raise the modularity only if `l < L/4`, and the value `L/4` cannot be lowered |
+| Eq. (16) ★ | [`equation16`](Fortunato2007/ResolutionLimit/Thresholds.lean#L79), [`equation16_iff`](Fortunato2007/ResolutionLimit/Thresholds.lean#L105) | merging can raise the modularity only if `l < L/4`, and does so exactly then when `a_1 = a_2 = 2` and `b_1 = b_2 = 0` |
 | Eq. (17) ★ | [`equation17`](Fortunato2007/ResolutionLimit/Thresholds.lean#L243) | for modules with a single link to each other and to the rest, `Q_B ≥ Q_A` exactly when `l ≤ √(L/2) - 1` |
 | Section 5 ★ | [`modularity_le_of_le_sqrt`](Fortunato2007/ResolutionLimit/WeakModules.lean#L61) | for two linked modules with `l_i^out ≤ 2 l_i`, `Q_B ≥ Q_A` when both have at most `√(L/8)` internal links |
 | Eq. (21) ★ | [`equation21_iff`](Fortunato2007/ResolutionLimit/Thresholds.lean#L266), [`IsOptimal.exists_superset_of_component`](Fortunato2007/ResolutionLimit/Components.lean#L60) | the merged module of Eq. (17) has `l_S ≤ √(2L) - 1` links; a connected component with `l_S < √(2L)` is inside one module of every best partition |
 | Eqs. (18) to (20) ★ | [`IsRingOfCliques.equation18`](Fortunato2007/Consequences/RingOfCliques.lean#L69), [`IsRingOfCliques.equation19`](Fortunato2007/Consequences/RingOfCliques.lean#L79), [`IsRingOfCliques.equation20`](Fortunato2007/Consequences/RingOfCliques.lean#L93) | the ring of `n` cliques with `m` nodes: `Q_single`, `Q_pairs`, and `Q_single > Q_pairs` exactly when `m (m - 1) + 2 > n` |
-| Fig. 3A ★ | [`IsRingOfCliques.isOptimal_pairs`](Fortunato2007/Consequences/RingOfCliques.lean#L223), [`IsRingOfCliques.eq_pair_of_isOptimal`](Fortunato2007/Consequences/RingOfCliques.lean#L231) | the partition into pairs of cliques is the best one for `n` even between `m (m - 1) + 2` and three times that, as for `m = 5`, `n = 30` |
-| Fig. 3B ★ | [`IsFourCliques.isOptimal_merged`](Fortunato2007/Consequences/FourCliques.lean#L174) | with two large and two small cliques, the partition that merges the small ones is the best one when the large ones are large enough |
+| Fig. 3A ★ | [`IsRingOfCliques.isOptimal_pairs`](Fortunato2007/Consequences/RingOfCliques.lean#L223), [`IsRingOfCliques.eq_pair_of_isOptimal`](Fortunato2007/Consequences/RingOfCliques.lean#L231) | the partition into pairs of cliques is the best one for `n` even between `m (m - 1) + 2` and three times that, for cliques with `m ≥ 3` nodes, as for `m = 5`, `n = 30` |
+| Fig. 3B ★ | [`IsFourCliques.isOptimal_merged`](Fortunato2007/Consequences/FourCliques.lean#L174) | with two large and two small cliques, the partition that merges the small ones is the best one when the large ones are large enough and the small ones have at least three nodes |
 
 The other claims are listed with their labels in [`docs/Fortunato2007/paper_routes.tsv`](docs/Fortunato2007/paper_routes.tsv).
 
